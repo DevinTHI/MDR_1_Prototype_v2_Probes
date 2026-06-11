@@ -1,0 +1,10 @@
+{
+  "name": "Narrative \u00b7 Poetic",
+  "short_name": "Narrative E",
+  "start_url": "./Cycle1B_04_E_NarrativeProgression_Poetic.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#3D8A6B",
+  "background_color": "#1A1830"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Planet Chat \u00b7 Narrative",
+  "short_name": "Chat D",
+  "start_url": "./Cycle1B_03_D_Conversational_Narrative.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F2B441",
+  "background_color": "#F6F4FB"
+}

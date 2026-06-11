@@ -1,0 +1,10 @@
+{
+  "name": "Planet Chat \u00b7 Poetic",
+  "short_name": "Chat E",
+  "start_url": "./Cycle1B_03_E_Conversational_Poetic.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#3D8A6B",
+  "background_color": "#F6F4FB"
+}

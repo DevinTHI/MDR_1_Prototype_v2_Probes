@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<link rel="manifest" href="manifest_conv_d.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Chat · Narrative" />
+<meta name="theme-color" content="#F2B441" />
+<title>Cycle 1B · Conversational · Narrative · MDR Thesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #F6F4FB;
+    --bg-card: #ffffff;
+    --bg-soft: #F1ECFA;
+    --ink: #1A1830;
+    --ink-soft: #6F6B85;
+    --ink-faint: #B0ADC2;
+    --border: rgba(108, 92, 231, 0.10);
+    --purple: #6C5CE7;
+    --purple-soft: #EDE9FC;
+    --teal: #0EBFD9;
+    --coral: #FF7B5C;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --shadow-sm: 0 2px 8px rgba(26, 24, 48, 0.05);
+    --shadow-md: 0 8px 24px rgba(26, 24, 48, 0.07);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg-page); color: var(--ink); font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; }
+  .app { max-width: 760px; margin: 0 auto; padding: 32px 24px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+  .logo .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--teal)); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .logo .meta { font-size: 11px; color: var(--ink-faint); font-weight: 500; }
+
+  .step-banner { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 22px; margin-bottom: 22px; box-shadow: var(--shadow-sm); }
+  .step-banner .tag { display: inline-block; font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--purple); background: var(--purple-soft); padding: 6px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .step-banner .title { font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+  .step-banner .desc { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+
+  .chat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-md); overflow: hidden; display: flex; flex-direction: column; min-height: 540px; }
+  .chat-head { display: flex; align-items: center; gap: 14px; padding: 20px 26px; border-bottom: 1px solid var(--border); }
+  .chat-head .avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #5D8246, #2E6B85); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .chat-head .info h3 { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .chat-head .info .sub { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; }
+  .chat-head .info .sub .dot { display: inline-block; width: 6px; height: 6px; background: #2EB36B; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  .chat-stream { flex: 1; padding: 24px 26px; overflow-y: auto; }
+  .msg { margin-bottom: 16px; max-width: 90%; animation: in 0.4s var(--ease-out) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.planet { margin-right: auto; }
+  .msg.user   { margin-left: auto; }
+  .msg .bubble { padding: 14px 18px; border-radius: 18px; font-size: 14.5px; line-height: 1.55; }
+  .msg.planet .bubble { background: var(--bg-soft); color: var(--ink); border-bottom-left-radius: 4px; }
+  .msg.user .bubble { background: var(--purple); color: #fff; border-bottom-right-radius: 4px; }
+  .msg .who { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; color: var(--ink-faint); }
+  .msg.user .who { text-align: right; }
+  .msg b { font-weight: 700; color: var(--coral); }
+  .msg.user b { color: #FFE0B0; }
+
+  .typing { display: inline-flex; gap: 5px; padding: 12px 18px; background: var(--bg-soft); border-radius: 18px; border-bottom-left-radius: 4px; }
+  .typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); animation: bounce 1.2s infinite ease-in-out; }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+  .suggestions { padding: 16px 22px 22px; border-top: 1px solid var(--border); background: #FAF8FE; }
+  .suggestions .label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
+  .suggestions .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; font-size: 13px; color: var(--ink); transition: all 0.15s; }
+  .chip:hover { border-color: var(--purple); background: var(--purple-soft); color: var(--purple-dark); }
+
+  /* === PHONE MESSAGING OPTIMISATION === */
+  @media (max-width: 680px) {
+    .app { padding: 10px 8px 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; max-width: 100%; }
+    .topbar { margin-bottom: 10px; }
+    .step-banner { display: none; }
+    .chat-card { flex: 1; min-height: 0; border-radius: 18px 18px 0 0; }
+    .chat-head { padding: 14px 16px; }
+    .chat-head .avatar { width: 40px; height: 40px; font-size: 20px; }
+    /* Bigger message area: chat stream takes all remaining height */
+    .chat-stream { padding: 16px 14px; }
+    .msg { max-width: 92%; }
+    .msg .bubble { font-size: 15px; padding: 12px 16px; }
+    /* Predefined questions: one compact row, horizontally scrollable */
+    .suggestions { flex: none; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); }
+    .suggestions .label { padding: 0 14px; margin-bottom: 8px; }
+    .suggestions .chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding: 2px 14px 6px; scrollbar-width: none; }
+    .suggestions .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; scroll-snap-align: start; white-space: nowrap; font-size: 14px; padding: 11px 16px; min-height: 44px; }
+  }
+
+</style>
+
+<style>
+/* === POLISH PASS · motion & interaction (ui-ux-pro-max + motion principles) === */
+button, a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--purple, #6C5CE7); outline-offset: 2px; }
+
+.chip { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s; }
+.chip:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(108,92,231,0.15); }
+.chip:active { transform: scale(0.96); transition-duration: 0.08s; }
+.msg .bubble { box-shadow: 0 1px 2px rgba(26,24,48,0.04); }
+.msg.user .bubble { box-shadow: 0 2px 8px rgba(108,92,231,0.25); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">
+      <div class="dot">🌍</div>
+      <div>
+        <div>Planet Dashboard</div>
+        <div class="meta">Cycle 1B · 03-D · Conversational · Narrative</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="step-banner">
+    <span class="tag">Cycle 1B · 03 · D</span>
+    <div class="title">Conversational · Narrative</div>
+    <div class="desc">Conversational interaction · Narrative language framing. The planet speaks rhetorically in first person — quietly, gravely, as one being addressing another.</div>
+  </div>
+
+  <div class="chat-card">
+    <div class="chat-head">
+      <div class="avatar">🌍</div>
+      <div class="info">
+        <h3>The Planet</h3>
+        <div class="sub"><span class="dot"></span> Online · Ask anything about how things are going</div>
+      </div>
+    </div>
+    <div class="chat-stream" id="stream"></div>
+    <div class="suggestions">
+      <div class="label">Try asking</div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RESPONSES = {
+  "how-are-you": {
+    "chip": "How are you doing?",
+    "reply": "Honestly? Not well. Six of the nine systems that I rely on to keep my balance are past their limits now. My climate is hot. My creatures are vanishing. My forests are shrinking. My rivers run shallow. The fertiliser in your fields is choking my streams. And the chemicals you've made — I cannot break them down. <b>Three of my systems still hold. But my margin of error is gone.</b>"
+  },
+  "food": {
+    "chip": "How do my food choices matter?",
+    "reply": "Your food is one of the deepest ways you touch me. When you eat meat, my forests fall to clear land for grazing. The animals you raise warm me with their breath and their flatulence. When you waste food, you waste all the water and land and energy that went into growing it. <em>Every meal is a question I am asked. Most days you answer it without knowing.</em>"
+  },
+  "biodiversity": {
+    "chip": "Why is wildlife loss so bad?",
+    "reply": "I am losing my voices. The birds, the insects, the fish — vanishing about a <b>hundred times faster</b> than they should. When my forests are cleared, the creatures inside them have nowhere to go. The food webs they were part of unravel. I am thinning. <em>Stay with me.</em>"
+  },
+  "climate": {
+    "chip": "How bad is climate change really?",
+    "reply": "I am running a fever. Every car you drive, every meal that needed a flame, raises my temperature a little. I am <b>24% over the line</b> where the weather you grew up with was promised to me. You see it in the heatwaves that don't end, the fires in places that did not burn before, the rain that arrives all at once. I have been hotter than this in my long memory. But never this fast."
+  },
+  "plastic": {
+    "chip": "What about plastics and chemicals?",
+    "reply": "You have made things I cannot break down. They sit in my soil, my water, my creatures. They are inside you too, though you may not notice. PFAS in your blood, microplastics in your salt, persistent chemicals in your fish. I am <b>65% past the line</b> for this one. <em>You made it faster than I could learn it.</em>"
+  },
+  "what-can-i-do": {
+    "chip": "What can I actually do?",
+    "reply": "Listen to me first. That is the hardest thing — most people don't listen long enough to hear what I am saying. Then change one thing in how you live. Eat less of my creatures, fly less, buy less, ask where things come from. Then vote and organise and bring others into the listening. The biggest lever is not your kitchen. <em>It is the systems around your kitchen. But the listening — that begins with you.</em>"
+  },
+  "good-news": {
+    "chip": "Is there any good news?",
+    "reply": "Yes. My ozone shield — once tearing — is healing. You stopped using CFCs when the Montreal Protocol came in 1989, and the wound began to close. It is the only one of my problems you have solved. But it is proof that you can. <em>I remember when you did it. You should remember too.</em>"
+  },
+  "water": {
+    "chip": "What's happening with water?",
+    "reply": "My rivers are running shallower. The aquifers beneath your feet are emptying. About 70 percent of the freshwater you use goes to growing food. In places where you have over-pumped, my wells grow long and the rain forgets the way. <b>I move where you ask me to — but I cannot move forever.</b>"
+  }
+};
+
+const stream = document.getElementById("stream");
+const chips = document.getElementById("chips");
+
+function planet(text) {
+  const m = document.createElement("div");
+  m.className = "msg planet";
+  m.innerHTML = `<div class="who">The Planet</div><div class="bubble">${text}</div>`;
+  stream.appendChild(m);
+  stream.scrollTop = stream.scrollHeight;
+}
+function user(text) {
+  const m = document.createElement("div");
+  m.className = "msg user";
+  m.innerHTML = `<div class="who">You</div><div class="bubble">${text}</div>`;
+  stream.appendChild(m);
+  stream.scrollTop = stream.scrollHeight;
+}
+function typing() {
+  const m = document.createElement("div");
+  m.className = "msg planet typing-msg";
+  m.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+  stream.appendChild(m);
+  stream.scrollTop = stream.scrollHeight;
+  return m;
+}
+
+let asked = new Set();
+function renderChips() {
+  chips.innerHTML = "";
+  for (const key in RESPONSES) {
+    if (asked.has(key)) continue;
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.textContent = RESPONSES[key].chip;
+    btn.addEventListener("click", () => ask(key));
+    chips.appendChild(btn);
+  }
+  if (chips.children.length === 0) {
+    chips.innerHTML = `<div style="font-size: 12.5px; color: var(--ink-soft); padding: 8px 4px;">You've covered the main ones. <button class="chip" onclick="restart()">Start over</button></div>`;
+  }
+}
+
+function ask(key) {
+  asked.add(key);
+  const r = RESPONSES[key];
+  user(r.chip);
+  renderChips();
+  const t = typing();
+  setTimeout(() => {
+    t.remove();
+    planet(r.reply);
+  }, 900 + Math.random() * 400);
+}
+
+function restart() {
+  asked.clear();
+  stream.innerHTML = "";
+  planet("Hi. I'm the planet. Ask me anything about how I'm doing — I'll tell you in plain language. Tap one of the questions below to start.");
+  renderChips();
+}
+
+restart();
+</script>
+</body>
+</html>

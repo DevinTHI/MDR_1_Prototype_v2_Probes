@@ -1,0 +1,10 @@
+{
+  "name": "Planet Estimate",
+  "short_name": "Estimate",
+  "start_url": "./Cycle1B_01_EstimateReveal.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#6C5CE7",
+  "background_color": "#F6F4FB"
+}

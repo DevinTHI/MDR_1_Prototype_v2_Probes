@@ -1,0 +1,10 @@
+{
+  "name": "The Planet",
+  "short_name": "Planet Chat",
+  "start_url": "./Cycle1B_03_Conversational.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#3D8A6B",
+  "background_color": "#F6F4FB"
+}

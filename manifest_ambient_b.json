@@ -1,0 +1,10 @@
+{
+  "name": "Ambient \u00b7 Hybrid",
+  "short_name": "Ambient B",
+  "start_url": "./Cycle1B_05_B_Ambient_Hybrid.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0EBFD9",
+  "background_color": "#000000"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Estimate · Narrative",
+  "short_name": "Estimate D",
+  "start_url": "./Cycle1B_01_D_EstimateReveal_Narrative.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F2B441",
+  "background_color": "#F6F4FB"
+}

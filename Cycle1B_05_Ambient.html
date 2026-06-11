@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<link rel="manifest" href="manifest_ambient.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ambient" />
+<meta name="theme-color" content="#000000" />
+<title>Cycle 1B · Ambient Observation · MDR Thesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #000000;
+    --ink: #EFECEC;
+    --ink-soft: #8A8A95;
+    --ink-faint: #4F4F58;
+    --border: rgba(255, 255, 255, 0.08);
+    --purple: #6C5CE7;
+    --teal: #0EBFD9;
+    --coral: #FF7B5C;
+    --safe: #2EB36B;
+    --risk: #E69528;
+    --high: #E03F3F;
+    --crit: #C9233A;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-page);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; }
+
+  .topbar {
+    position: fixed; top: 24px; left: 28px; right: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 10;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800; font-size: 14px;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+  }
+  .logo .dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--teal));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+  .logo .meta { font-size: 10.5px; color: var(--ink-faint); font-weight: 500; }
+
+  .controls {
+    display: flex; gap: 8px;
+  }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+  .ctrl-btn:hover { color: var(--ink); border-color: rgba(255,255,255,0.18); }
+  .ctrl-btn.active { background: var(--coral); color: #fff; border-color: var(--coral); }
+
+  .stage {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px 60px;
+    position: relative;
+  }
+
+  /* Slow breathing ring around the wedge */
+  .breath {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 540px; height: 540px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(108, 92, 231, 0.08) 0%, transparent 70%);
+    animation: breathe 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  }
+
+  .wedge-stage {
+    width: 380px;
+    height: 380px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 28px;
+  }
+  .wedge-svg { width: 100%; height: 100%; display: block; }
+
+  .info-strip {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px;
+    max-width: 540px;
+    text-align: center;
+    z-index: 1;
+    min-height: 200px;
+  }
+
+  .domain-tag {
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px; letter-spacing: 0.22em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .domain-icon {
+    font-size: 48px;
+    line-height: 1;
+    margin: 6px 0;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .domain-title {
+    font-family: 'Source Serif Pro', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .domain-body {
+    font-family: 'Source Serif Pro', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.7);
+    max-width: 460px;
+    font-style: italic;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .domain-meter {
+    margin-top: 14px;
+    display: flex; align-items: baseline; gap: 8px;
+    font-family: 'Manrope', sans-serif;
+    transition: opacity 0.6s var(--ease-out);
+  }
+  .domain-meter .v {
+    font-size: 32px; font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1;
+  }
+  .domain-meter .lbl {
+    font-size: 11px; letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .fade-out { opacity: 0; }
+
+  .pause-state .breath { animation-play-state: paused; }
+  .pause-state .wedge-rotate { animation-play-state: paused; }
+
+  .wedge-rotate {
+    animation: slow-rot 120s linear infinite;
+    transform-origin: 50% 50%;
+  }
+  @keyframes slow-rot {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .footer-hint {
+    position: fixed;
+    bottom: 24px; left: 0; right: 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    z-index: 10;
+  }
+  .footer-hint .pulse {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--coral);
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* === PROJECTION OPTIMISATION === */
+  body { cursor: default; background: #000; }
+  /* Slightly larger info text for projection viewing distance */
+  @media (min-width: 1400px) {
+    .domain-title { font-size: 36px; }
+    .domain-body { font-size: 18px; max-width: 600px; }
+    .domain-meter .v { font-size: 42px; }
+    .domain-icon { font-size: 60px; }
+    .wedge-stage { width: 480px; height: 480px; }
+  }
+  @media (max-width: 600px) {
+    .stage { padding: 60px 20px 60px; }
+    .wedge-stage { width: 280px; height: 280px; }
+    .domain-title { font-size: 22px; }
+    .domain-body { font-size: 13px; }
+    .domain-meter .v { font-size: 26px; }
+    .footer-hint { display: none; }
+  }
+
+</style>
+
+<style>
+/* === POLISH PASS · motion & interaction (ui-ux-pro-max + motion principles) === */
+button, a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--purple, #6C5CE7); outline-offset: 2px; }
+
+.ctrl-btn { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background 0.18s, border-color 0.18s, color 0.18s; }
+.ctrl-btn:hover { transform: translateY(-1px); }
+.ctrl-btn:active { transform: scale(0.96); transition-duration: 0.08s; }
+.domain-meter .v { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">
+    <div class="dot">🌍</div>
+    <div>
+      <div>Planet Dashboard</div>
+      <div class="meta">Cycle 1B · 05 · Ambient · MDR Thesis</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button class="ctrl-btn active" id="pause-btn">⏸ Pause</button>
+    <button class="ctrl-btn" id="speed-btn" data-speed="1">Speed · normal</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="breath"></div>
+  <div class="wedge-stage" id="wedge-stage"></div>
+  <div class="info-strip" id="info-strip"></div>
+</div>
+
+<div class="footer-hint"><span class="pulse"></span> Leave this open. It will keep telling you how Earth is doing.</div>
+
+<script>
+const DOMAINS = [
+  { key: "climate",    icon: "🌡️", name: "Climate change",       body: "Things are getting hotter. Heatwaves that don't end. Fires in places that did not burn before.",       score: 124, angle: -90 },
+  { key: "biosphere",  icon: "🦋", name: "Biosphere integrity",  body: "Wildlife is disappearing about a hundred times faster than it should. The web is thinning, quietly.", score: 142, angle: -50 },
+  { key: "biogeo",     icon: "💧", name: "Biogeochemical flows", body: "We feed the fields too well. Fertilizer washes into rivers, and the rivers choke on it.",              score: 138, angle: -10 },
+  { key: "land",       icon: "🌲", name: "Land-system change",   body: "The forests are shrinking. Most of it for food — for beef, soy, palm, coffee, cocoa.",                score: 118, angle: 30 },
+  { key: "freshwater", icon: "🚰", name: "Freshwater change",    body: "Rivers and aquifers emptying. The moisture in soils going faster than rain can replace it.",          score: 108, angle: 70 },
+  { key: "novel",      icon: "🧴", name: "Novel entities",       body: "Plastics and persistent chemicals — in the rain, in the fish, in human blood. We made things faster than the planet could digest them.", score: 165, angle: 110 },
+  { key: "ozone",      icon: "☀️", name: "Stratospheric ozone",  body: "Healing. You stopped using CFCs and the shield is recovering. It is the only one we have solved.",     score: 42,  angle: 150 },
+  { key: "aerosols",   icon: "🌫️", name: "Atmospheric aerosols",  body: "The air is thickening, locally. In some places you can taste it. Lungs are paying for what we burn.",  score: 58,  angle: 190 },
+  { key: "ocean",      icon: "🐠", name: "Ocean acidification",  body: "The seas are absorbing carbon and turning acid. Coral bleaches white. Shells thin.",                    score: 68,  angle: 230 }
+];
+
+// ===== WEDGE RENDERER =====
+function polarToCartesian(cx, cy, r, ad) {
+  const r2 = (ad - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(r2), y: cy + r * Math.sin(r2) };
+}
+function arcPath(cx, cy, rI, rO, a1, a2) {
+  const so = polarToCartesian(cx, cy, rO, a2);
+  const eo = polarToCartesian(cx, cy, rO, a1);
+  const si = polarToCartesian(cx, cy, rI, a1);
+  const ei = polarToCartesian(cx, cy, rI, a2);
+  const lg = Math.abs(a2 - a1) > 180 ? 1 : 0;
+  return `M ${so.x} ${so.y} A ${rO} ${rO} 0 ${lg} 0 ${eo.x} ${eo.y} L ${si.x} ${si.y} A ${rI} ${rI} 0 ${lg} 1 ${ei.x} ${ei.y} Z`;
+}
+function scoreColor(s) {
+  if (s < 50) return "#2EB36B";
+  if (s < 75) return "#E69528";
+  if (s < 100) return "#E03F3F";
+  return "#C9233A";
+}
+
+function renderWedge(highlight) {
+  const cx = 200, cy = 200, rSafe = 70, rMax = 175;
+  const wAng = 360 / DOMAINS.length;
+  const gap = 1.8;
+  let wedges = "";
+  for (let i = 0; i < DOMAINS.length; i++) {
+    const b = DOMAINS[i];
+    const a1 = b.angle - wAng/2 + gap/2;
+    const a2 = b.angle + wAng/2 - gap/2;
+    const frac = Math.min(1.15, b.score / 100);
+    const rOuter = rSafe + frac * (rMax - rSafe);
+    const color = scoreColor(b.score);
+    const isHi = (b.key === highlight);
+    const op = highlight ? (isHi ? 1 : 0.28) : 0.85;
+    const strokeW = isHi ? 2.5 : 0;
+    wedges += `<path d="${arcPath(cx, cy, rSafe, rOuter, a1, a2)}" fill="${color}" opacity="${op}" stroke="#fff" stroke-width="${strokeW}" style="transition: opacity 0.6s, stroke-width 0.6s;"/>`;
+  }
+  const rings = `
+    <circle cx="${cx}" cy="${cy}" r="${rSafe + 0.5*(rMax-rSafe)}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="2 4"/>
+    <circle cx="${cx}" cy="${cy}" r="${rMax}" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>`;
+  const safe = `<circle cx="${cx}" cy="${cy}" r="${rSafe}" fill="rgba(46,179,107,0.10)" stroke="rgba(46,179,107,0.35)" stroke-width="1"/>
+    <text x="${cx}" y="${cy-2}" text-anchor="middle" font-family="Manrope,sans-serif" font-size="11" font-weight="700" fill="#2EB36B" letter-spacing="2">SAFE</text>
+    <text x="${cx}" y="${cy+12}" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="rgba(46,179,107,0.7)" font-weight="600">operating space</text>`;
+  document.getElementById("wedge-stage").innerHTML = `
+    <svg class="wedge-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <g class="wedge-rotate">${rings}${wedges}</g>
+      ${safe}
+    </svg>`;
+}
+
+function renderInfo(d) {
+  const strip = document.getElementById("info-strip");
+  strip.innerHTML = `
+    <div class="domain-tag">Now showing</div>
+    <div class="domain-icon">${d.icon}</div>
+    <div class="domain-title">${d.name}</div>
+    <div class="domain-body">${d.body}</div>
+    <div class="domain-meter">
+      <span class="v" style="color: ${scoreColor(d.score)}">${d.score}%</span>
+      <span class="lbl">of safe level</span>
+    </div>
+  `;
+}
+
+// ===== AUTO-ROTATE =====
+let idx = 0;
+let playing = true;
+let speedMultiplier = 1;
+let timer = null;
+
+function tick() {
+  const d = DOMAINS[idx];
+  const strip = document.getElementById("info-strip");
+  strip.classList.add("fade-out");
+  setTimeout(() => {
+    renderInfo(d);
+    renderWedge(d.key);
+    strip.classList.remove("fade-out");
+  }, 350);
+  idx = (idx + 1) % DOMAINS.length;
+}
+
+function start() {
+  if (!playing) return;
+  tick();
+  timer = setInterval(tick, 33000 / speedMultiplier);
+}
+function stop() {
+  clearInterval(timer);
+}
+
+// Controls
+document.getElementById("pause-btn").addEventListener("click", () => {
+  playing = !playing;
+  const btn = document.getElementById("pause-btn");
+  const stage = document.getElementById("stage");
+  if (playing) {
+    btn.textContent = "⏸ Pause";
+    btn.classList.add("active");
+    stage.classList.remove("pause-state");
+    start();
+  } else {
+    btn.textContent = "▶ Resume";
+    btn.classList.remove("active");
+    stage.classList.add("pause-state");
+    stop();
+  }
+});
+document.getElementById("speed-btn").addEventListener("click", () => {
+  const btn = document.getElementById("speed-btn");
+  const speeds = [
+    { mult: 1, label: "Speed · normal" },
+    { mult: 2, label: "Speed · faster" },
+    { mult: 0.5, label: "Speed · slower" }
+  ];
+  let cur = parseFloat(btn.dataset.speed);
+  let next = speeds.find((s, i, arr) => arr[(arr.findIndex(x => x.mult === cur) + 1) % arr.length] === s);
+  // simpler cycle
+  const order = [1, 2, 0.5];
+  let i = order.indexOf(cur);
+  let nm = order[(i + 1) % order.length];
+  btn.dataset.speed = nm;
+  speedMultiplier = nm;
+  btn.textContent = "Speed · " + (nm === 1 ? "normal" : nm > 1 ? "faster" : "slower");
+  if (playing) { stop(); start(); }
+});
+
+// Initial render and kick off
+renderInfo(DOMAINS[0]);
+renderWedge(DOMAINS[0].key);
+idx = 1;
+start();
+</script>
+<script>
+
+// Auto-fullscreen on first click (browsers require user gesture)
+function tryFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+document.addEventListener("click", function once() {
+  tryFullscreen();
+  document.removeEventListener("click", once);
+}, { once: true });
+
+// Hide cursor when idle (installation feel)
+let cursorTimer;
+function showCursor() {
+  document.body.style.cursor = "default";
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(() => { document.body.style.cursor = "none"; }, 2500);
+}
+document.addEventListener("mousemove", showCursor);
+document.addEventListener("touchstart", showCursor);
+showCursor();
+
+</script>
+</body>
+</html>

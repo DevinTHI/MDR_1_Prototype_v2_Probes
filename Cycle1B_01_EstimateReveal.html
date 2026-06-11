@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<link rel="manifest" href="manifest_estimate.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Estimate" />
+<meta name="theme-color" content="#6C5CE7" />
+<title>Cycle 1B · Estimate-then-Reveal · MDR Thesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #F6F4FB;
+    --bg-card: #ffffff;
+    --bg-soft: #F1ECFA;
+    --ink: #1A1830;
+    --ink-soft: #6F6B85;
+    --ink-faint: #B0ADC2;
+    --border: rgba(108, 92, 231, 0.10);
+    --border-strong: rgba(108, 92, 231, 0.22);
+    --purple: #6C5CE7;
+    --purple-dark: #4A3DBD;
+    --purple-soft: #EDE9FC;
+    --coral: #FF7B5C;
+    --teal: #0EBFD9;
+    --pink: #FF5C8A;
+    --safe: #2EB36B;
+    --risk: #E69528;
+    --high: #E03F3F;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --shadow-sm: 0 2px 8px rgba(26, 24, 48, 0.05);
+    --shadow-md: 0 8px 24px rgba(26, 24, 48, 0.07);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-page); color: var(--ink);
+    font-family: 'Inter', sans-serif; font-size: 14px;
+    line-height: 1.5; min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  .app { max-width: 980px; margin: 0 auto; padding: 32px 24px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+  .logo .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--teal)); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .logo .meta { font-size: 11px; color: var(--ink-faint); font-weight: 500; }
+  .progress-pill { background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 11px; font-weight: 600; color: var(--ink-soft); box-shadow: var(--shadow-sm); }
+
+  .step-banner { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 22px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+  .step-banner .tag { display: inline-block; font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--purple); background: var(--purple-soft); padding: 6px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .step-banner .title { font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+  .step-banner .desc { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+
+  .stage-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 36px 40px; box-shadow: var(--shadow-md); animation: in 0.5s var(--ease-out) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .domain-tag { display: inline-block; font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 12px; }
+  .domain-icon { font-size: 48px; margin-bottom: 4px; line-height: 1; }
+  .domain-title { font-family: 'Manrope', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 6px; }
+  .domain-context { color: var(--ink-soft); font-size: 14.5px; max-width: 560px; }
+
+  .prompt-block { margin-top: 28px; padding: 22px 24px; background: var(--bg-soft); border-radius: var(--r-md); }
+  .prompt-q { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -0.1px; }
+  .prompt-helper { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+
+  .estimate-slider { width: 100%; margin-top: 22px; }
+  .estimate-slider input[type="range"] {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    background: transparent; cursor: pointer; height: 26px;
+  }
+  .estimate-slider input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px; background: linear-gradient(90deg, var(--safe) 0%, var(--risk) 50%, var(--high) 100%); border-radius: 999px;
+  }
+  .estimate-slider input[type="range"]::-moz-range-track {
+    height: 8px; background: linear-gradient(90deg, var(--safe) 0%, var(--risk) 50%, var(--high) 100%); border-radius: 999px;
+  }
+  .estimate-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--purple);
+    box-shadow: 0 3px 10px rgba(108, 92, 231, 0.35);
+    margin-top: -10px; cursor: grab;
+  }
+  .estimate-slider input[type="range"]::-moz-range-thumb {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid var(--purple); cursor: grab;
+  }
+  .scale-labels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--ink-faint); }
+  .estimate-display { display: flex; justify-content: center; margin-top: 18px; }
+  .estimate-display .pill {
+    background: var(--purple-soft); color: var(--purple-dark);
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 20px;
+    padding: 8px 22px; border-radius: 999px;
+    transition: all 0.2s;
+  }
+
+  .reveal-block { margin-top: 28px; padding: 28px 30px; background: linear-gradient(135deg, #FFF1ED, #FEEBF1); border-radius: var(--r-md); border: 1px solid rgba(255, 92, 138, 0.15); animation: reveal-in 0.6s var(--ease-out) both; }
+  @keyframes reveal-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .reveal-label { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--pink); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 10px; }
+  .reveal-headline { font-family: 'Manrope', sans-serif; font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.5px; line-height: 1.25; }
+  .reveal-numbers { display: flex; gap: 28px; margin-top: 18px; }
+  .reveal-numbers .col { flex: 1; }
+  .reveal-numbers .col .label { font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .reveal-numbers .col .val { font-family: 'Manrope', sans-serif; font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -1px; margin-top: 4px; }
+  .reveal-numbers .you .val { color: var(--purple-dark); }
+  .reveal-numbers .actual .val { color: var(--pink); }
+  .reveal-numbers .gap .val { color: var(--ink); }
+  .reveal-body { margin-top: 18px; font-size: 14px; color: var(--ink); line-height: 1.55; }
+
+  .cta-row { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
+  .cta { background: linear-gradient(135deg, var(--purple), var(--teal)); color: #fff; border: none; padding: 14px 28px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25); transition: transform 0.15s; letter-spacing: -0.1px; }
+  .cta:hover { transform: translateY(-1px); }
+  .cta:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .cta.secondary { background: var(--bg-card); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(26, 24, 48, 0.04); }
+
+  .progress-bar { display: flex; gap: 6px; margin-bottom: 28px; }
+  .progress-bar .seg { flex: 1; height: 4px; background: var(--bg-soft); border-radius: 4px; transition: background 0.3s; }
+  .progress-bar .seg.active { background: var(--purple); }
+  .progress-bar .seg.done { background: var(--purple); opacity: 0.5; }
+
+  .summary { text-align: center; padding: 40px 20px; }
+  .summary .big-num { font-family: 'Manrope', sans-serif; font-size: 90px; font-weight: 800; color: var(--purple-dark); line-height: 1; letter-spacing: -3px; }
+  .summary .big-num .of { color: var(--ink-faint); font-weight: 500; }
+  .summary h2 { font-family: 'Manrope', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin: 16px 0 12px; }
+  .summary p { color: var(--ink-soft); max-width: 480px; margin: 0 auto; font-size: 14.5px; }
+  .summary .stats { display: flex; gap: 14px; justify-content: center; margin: 30px 0; flex-wrap: wrap; }
+  .summary .stat { background: var(--bg-soft); padding: 14px 20px; border-radius: var(--r-md); min-width: 130px; }
+  .summary .stat .v { font-family: 'Manrope', sans-serif; font-size: 28px; font-weight: 800; color: var(--ink); line-height: 1; }
+  .summary .stat .l { font-size: 11px; color: var(--ink-soft); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* === PHONE PORTRAIT OPTIMISATION === */
+  @media (max-width: 680px) {
+    .app { padding: 16px 14px; }
+    .stage-card { padding: 24px 22px; border-radius: 14px; }
+    .domain-icon { font-size: 60px; }
+    .domain-title { font-size: 26px; }
+    .domain-context { font-size: 14px; }
+    .prompt-block { padding: 18px 18px; }
+    .prompt-q { font-size: 16px; }
+    .reveal-block { padding: 22px 20px; }
+    .reveal-headline { font-size: 22px; }
+    .reveal-numbers { gap: 14px; }
+    .reveal-numbers .col .val { font-size: 30px; }
+    .cta-row { flex-direction: column-reverse; gap: 10px; }
+    .cta, .cta.secondary { width: 100%; padding: 16px; }
+    .estimate-slider input[type="range"]::-webkit-slider-thumb {
+      width: 36px; height: 36px; margin-top: -14px;
+    }
+    .estimate-slider input[type="range"]::-moz-range-thumb {
+      width: 36px; height: 36px;
+    }
+    .summary .big-num { font-size: 70px; }
+    .summary h2 { font-size: 22px; }
+  }
+
+</style>
+
+<style>
+/* === POLISH PASS · motion & interaction (ui-ux-pro-max + motion principles) === */
+button, a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--purple, #6C5CE7); outline-offset: 2px; }
+
+.cta { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s, background 0.18s, opacity 0.18s; }
+.cta:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(108,92,231,0.25); }
+.cta:not(:disabled):active { transform: translateY(0) scale(0.98); transition-duration: 0.08s; }
+.estimate-slider input[type="range"]::-webkit-slider-thumb { transition: transform 0.15s cubic-bezier(0.22,1,0.36,1), box-shadow 0.15s; }
+.estimate-slider input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
+.progress-bar .seg { transition: background 0.35s cubic-bezier(0.22,1,0.36,1); }
+.estimate-display, .reveal-numbers .val, .summary .big-num { font-variant-numeric: tabular-nums; }
+.reveal-block { will-change: transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">
+      <div class="dot">🌍</div>
+      <div>
+        <div>Planet Dashboard</div>
+        <div class="meta">Cycle 1B · 01 · Estimate-then-Reveal · MDR Thesis</div>
+      </div>
+    </div>
+    <div class="progress-pill" id="progress-pill">1 of 5</div>
+  </header>
+
+  <div class="step-banner">
+    <span class="tag">Cycle 1B · 01</span>
+    <div class="title">Estimate-then-Reveal</div>
+    <div class="desc">Interaction tested through prediction before disclosure — you guess first, then see the actual state. Everyday language framing held constant.</div>
+  </div>
+
+  <div class="progress-bar" id="progress-bar"></div>
+
+  <div class="stage-card" id="stage"></div>
+</div>
+
+<script>
+const DOMAINS = [
+  {
+    key: "climate",
+    icon: "🌡️",
+    name: "Climate change",
+    context: "How hot the planet is getting. Driven by what we burn, drive, and eat. The boundary is set at 350 ppm of CO₂ — we're already past it.",
+    actual: 124,
+    revealHeadline: "Extreme heat is becoming the new normal.",
+    revealBody: "We're at <b>124% of the safe level</b> for climate change — 24% past the boundary. Heatwaves, wildfires, floods, harvest failures. The planet has been hotter, but never this fast.",
+    promptQ: "Where do you think we are with climate change today?",
+    promptHelper: "Drag the slider to your best guess. 0% = perfectly safe. 100% = right at the limit. Past 100% = transgressed."
+  },
+  {
+    key: "biosphere",
+    icon: "🦋",
+    name: "Biosphere integrity",
+    context: "How much wildlife is still around. Driven by habitat loss, intensive farming, and what we displace when we expand.",
+    actual: 142,
+    revealHeadline: "Mass die-offs and collapsed food webs.",
+    revealBody: "We're at <b>142% of the safe level</b> — biodiversity is dropping a hundred times faster than the natural background rate. Whole species are quietly disappearing while we live our lives.",
+    promptQ: "And how about wildlife — how badly is biodiversity doing?",
+    promptHelper: "Same scale. Your best guess at how transgressed this boundary is."
+  },
+  {
+    key: "land",
+    icon: "🌲",
+    name: "Land-system change",
+    context: "How much wild land we still have. Driven mostly by what we clear for farms — beef, soy, palm, coffee, cocoa.",
+    actual: 118,
+    revealHeadline: "Nature replaced by farms and sprawl.",
+    revealBody: "We're at <b>118% of the safe level</b>. Global forest cover sits at ~62% of pre-industrial extent; the boundary asks for 75%. Every breakfast plays a small part.",
+    promptQ: "What about forests and wild land — how much have we cleared?",
+    promptHelper: "Drag to your best guess. Past 100% means we've cleared too much already."
+  },
+  {
+    key: "freshwater",
+    icon: "🚰",
+    name: "Freshwater change",
+    context: "How much usable water is left for rivers, soil, and aquifers. Driven by irrigation, industry, and overuse.",
+    actual: 108,
+    revealHeadline: "Communities are starting to compete for water.",
+    revealBody: "We're at <b>108% of the safe level</b>. Both the water in rivers (blue) and the water in soils (green) are now transgressed. Droughts and shortages are becoming more frequent.",
+    promptQ: "How are we doing with freshwater?",
+    promptHelper: "Drag to your best guess."
+  },
+  {
+    key: "novel",
+    icon: "🧴",
+    name: "Novel entities",
+    context: "Plastics, PFAS, persistent chemicals — things we've made that nature can't break down. Driven by manufacturing, consumption, and waste.",
+    actual: 165,
+    revealHeadline: "Pollution is now in soil, blood, and food.",
+    revealBody: "We're at <b>165% of the safe level</b> — the most transgressed boundary of all the ones we track. Microplastics and PFAS show up in rainwater, in fish, in human blood. We made things we can't unmake.",
+    promptQ: "Last one — plastics, chemicals, the stuff we've made. How transgressed?",
+    promptHelper: "Final guess. Drag to your best estimate."
+  }
+];
+
+const state = {
+  idx: 0,
+  phase: "estimate", // "estimate" | "reveal" | "summary"
+  guesses: []
+};
+
+function renderProgress() {
+  const bar = document.getElementById("progress-bar");
+  let html = "";
+  for (let i = 0; i < DOMAINS.length; i++) {
+    let cls = "seg";
+    if (i < state.idx) cls += " done";
+    else if (i === state.idx) cls += " active";
+    html += `<div class="${cls}"></div>`;
+  }
+  bar.innerHTML = html;
+  document.getElementById("progress-pill").textContent = `${Math.min(state.idx + 1, DOMAINS.length)} of ${DOMAINS.length}`;
+}
+
+function renderEstimate() {
+  const d = DOMAINS[state.idx];
+  const stage = document.getElementById("stage");
+  stage.innerHTML = `
+    <div class="domain-tag">Domain ${String(state.idx + 1).padStart(2, "0")} of ${String(DOMAINS.length).padStart(2, "0")}</div>
+    <div class="domain-icon">${d.icon}</div>
+    <div class="domain-title">${d.name}</div>
+    <div class="domain-context">${d.context}</div>
+
+    <div class="prompt-block">
+      <div class="prompt-q">${d.promptQ}</div>
+      <div class="prompt-helper">${d.promptHelper}</div>
+      <div class="estimate-slider">
+        <input type="range" id="estimate" min="0" max="200" step="5" value="80" />
+      </div>
+      <div class="scale-labels">
+        <span>0% · Safe</span>
+        <span>100% · The boundary</span>
+        <span>200% · Far past</span>
+      </div>
+      <div class="estimate-display">
+        <div class="pill" id="estimate-val">80%</div>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <button class="cta secondary" id="back-btn" ${state.idx === 0 ? "disabled" : ""}>← Previous domain</button>
+      <button class="cta" id="reveal-btn">Reveal actual →</button>
+    </div>
+  `;
+  const slider = document.getElementById("estimate");
+  const valEl = document.getElementById("estimate-val");
+  slider.addEventListener("input", () => {
+    valEl.textContent = slider.value + "%";
+  });
+  document.getElementById("reveal-btn").addEventListener("click", () => {
+    state.guesses[state.idx] = parseInt(slider.value, 10);
+    state.phase = "reveal";
+    renderReveal();
+  });
+  document.getElementById("back-btn").addEventListener("click", () => {
+    if (state.idx > 0) {
+      state.idx--;
+      state.phase = "estimate";
+      renderProgress();
+      renderEstimate();
+    }
+  });
+}
+
+function renderReveal() {
+  const d = DOMAINS[state.idx];
+  const guess = state.guesses[state.idx];
+  const gap = d.actual - guess;
+  const gapText = gap > 0 ? `+${gap}%` : `${gap}%`;
+  const gapWord = Math.abs(gap) <= 10 ? "Close call" : (gap > 0 ? "Worse than you thought" : "Better than you thought");
+
+  const stage = document.getElementById("stage");
+  stage.innerHTML = `
+    <div class="domain-tag">Domain ${String(state.idx + 1).padStart(2, "0")} of ${String(DOMAINS.length).padStart(2, "0")} — Revealed</div>
+    <div class="domain-icon">${d.icon}</div>
+    <div class="domain-title">${d.name}</div>
+
+    <div class="reveal-block">
+      <div class="reveal-label">${gapWord}</div>
+      <div class="reveal-headline">${d.revealHeadline}</div>
+      <div class="reveal-numbers">
+        <div class="col you">
+          <div class="label">Your guess</div>
+          <div class="val">${guess}%</div>
+        </div>
+        <div class="col actual">
+          <div class="label">Actual today</div>
+          <div class="val">${d.actual}%</div>
+        </div>
+        <div class="col gap">
+          <div class="label">Gap</div>
+          <div class="val">${gapText}</div>
+        </div>
+      </div>
+      <div class="reveal-body">${d.revealBody}</div>
+    </div>
+
+    <div class="cta-row">
+      <button class="cta secondary" id="redo-btn">← Redo my guess</button>
+      <button class="cta" id="next-btn">${state.idx < DOMAINS.length - 1 ? "Next domain →" : "See summary →"}</button>
+    </div>
+  `;
+  document.getElementById("redo-btn").addEventListener("click", () => {
+    state.phase = "estimate";
+    renderEstimate();
+  });
+  document.getElementById("next-btn").addEventListener("click", () => {
+    if (state.idx < DOMAINS.length - 1) {
+      state.idx++;
+      state.phase = "estimate";
+      renderProgress();
+      renderEstimate();
+    } else {
+      renderSummary();
+    }
+  });
+}
+
+function renderSummary() {
+  state.idx = DOMAINS.length;
+  renderProgress();
+  let totalGap = 0;
+  let bigSurprises = 0;
+  for (let i = 0; i < DOMAINS.length; i++) {
+    const g = state.guesses[i];
+    const a = DOMAINS[i].actual;
+    totalGap += Math.abs(a - g);
+    if (a - g > 20) bigSurprises++;
+  }
+  const avgGap = Math.round(totalGap / DOMAINS.length);
+
+  const stage = document.getElementById("stage");
+  stage.innerHTML = `
+    <div class="summary">
+      <div class="big-num">5<span class="of"> / 5</span></div>
+      <h2>You met five boundaries.</h2>
+      <p>You guessed where the planet stands today. On average, your estimates were ${avgGap}% off the actual numbers. ${bigSurprises} of the five turned out to be significantly worse than you thought.</p>
+
+      <div class="stats">
+        <div class="stat"><div class="v">${avgGap}%</div><div class="l">Average gap</div></div>
+        <div class="stat"><div class="v">${bigSurprises}/5</div><div class="l">Big surprises</div></div>
+        <div class="stat"><div class="v">6/9</div><div class="l">Transgressed globally</div></div>
+      </div>
+
+      <div style="margin-top: 28px;">
+        <button class="cta secondary" onclick="restart()">Start again</button>
+      </div>
+    </div>
+  `;
+}
+
+function restart() {
+  state.idx = 0;
+  state.phase = "estimate";
+  state.guesses = [];
+  renderProgress();
+  renderEstimate();
+}
+
+renderProgress();
+renderEstimate();
+</script>
+<script>
+
+// Auto-fullscreen on first click (browsers require user gesture)
+function tryFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+document.addEventListener("click", function once() {
+  tryFullscreen();
+  document.removeEventListener("click", once);
+}, { once: true });
+
+</script>
+</body>
+</html>

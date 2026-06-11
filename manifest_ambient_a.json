@@ -1,0 +1,10 @@
+{
+  "name": "Ambient \u00b7 Scientific",
+  "short_name": "Ambient A",
+  "start_url": "./Cycle1B_05_A_Ambient_Scientific.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#6C5CE7",
+  "background_color": "#000000"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Ambient \u00b7 Narrative",
+  "short_name": "Ambient D",
+  "start_url": "./Cycle1B_05_D_Ambient_Narrative.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#F2B441",
+  "background_color": "#000000"
+}

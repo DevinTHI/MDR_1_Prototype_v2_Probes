@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<link rel="manifest" href="manifest_narr_d.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Narrative · Narrative" />
+<meta name="theme-color" content="#F2B441" />
+<title>Cycle 1B · Narrative Progression · Narrative · MDR Thesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-page: #1A1830;
+    --bg-card: #ffffff;
+    --bg-soft: #F1ECFA;
+    --ink: #1A1830;
+    --ink-soft: #6F6B85;
+    --ink-faint: #B0ADC2;
+    --border: rgba(108, 92, 231, 0.10);
+    --purple: #6C5CE7;
+    --purple-soft: #EDE9FC;
+    --teal: #0EBFD9;
+    --coral: #FF7B5C;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.25);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg-page); color: #fff; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; }
+
+  .frame { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 24px; }
+  .topbar { width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: -0.3px; color: #fff; }
+  .logo .dot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--teal)); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .logo .meta { font-size: 11px; color: var(--ink-faint); font-weight: 500; }
+  .scene-counter { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: var(--ink-faint); }
+
+  .scene { max-width: 720px; width: 100%; padding: 60px 20px; text-align: center; animation: scene-in 0.6s var(--ease-out) both; }
+  @keyframes scene-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scene .icon { font-size: 84px; margin-bottom: 28px; line-height: 1; }
+  .scene .eyebrow { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; color: var(--coral); margin-bottom: 18px; text-transform: uppercase; }
+  .scene h1 { font-family: 'Source Serif Pro', serif; font-size: 38px; font-weight: 600; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 22px; }
+  .scene .body { font-family: 'Source Serif Pro', serif; font-size: 18px; line-height: 1.65; color: rgba(255,255,255,0.85); max-width: 540px; margin: 0 auto; }
+  .scene .body em { color: var(--coral); font-style: italic; }
+  .scene .body b { color: #fff; font-weight: 600; }
+
+  .scene.dark { color: #fff; }
+
+  .progress-track { width: 100%; max-width: 720px; height: 3px; background: rgba(255,255,255,0.08); border-radius: 999px; margin: 32px 0 0; position: relative; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--coral)); border-radius: 999px; transition: width 0.6s var(--ease-out); }
+
+  .nav { max-width: 720px; width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding: 0 20px; }
+  .nav button { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: -0.1px; transition: all 0.15s; }
+  .nav button:hover:not(:disabled) { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.3); }
+  .nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav .next { background: linear-gradient(135deg, var(--purple), var(--teal)); border: none; box-shadow: 0 6px 18px rgba(108, 92, 231, 0.35); }
+  .nav .next:hover { transform: translateY(-1px); }
+  .nav .restart { background: var(--coral); border: none; }
+
+  .stamp { background: rgba(255,255,255,0.06); border-radius: var(--r-md); padding: 16px 22px; margin: 26px auto 0; max-width: 480px; }
+  .stamp .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--coral); margin-bottom: 6px; }
+  .stamp .v { font-family: 'Manrope', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.8px; }
+
+  .credits { font-size: 11px; color: var(--ink-faint); margin-top: 20px; }
+
+  /* === LARGE DISPLAY OPTIMISATION === */
+  body { cursor: default; }
+  @media (min-width: 1400px) {
+    .scene .icon { font-size: 110px; }
+    .scene h1 { font-size: 52px; max-width: 900px; margin-left: auto; margin-right: auto; }
+    .scene .body { font-size: 22px; max-width: 720px; }
+    .scene .eyebrow { font-size: 13px; letter-spacing: 0.28em; }
+    .nav button { padding: 14px 28px; font-size: 16px; }
+    .topbar .logo { font-size: 18px; }
+  }
+  @media (max-width: 600px) {
+    .scene .icon { font-size: 64px; margin-bottom: 18px; }
+    .scene h1 { font-size: 28px; }
+    .scene .body { font-size: 15px; }
+    .scene { padding: 40px 10px; }
+    .nav { padding: 0 14px; }
+    .nav button { padding: 10px 16px; font-size: 13px; }
+    .credits { display: none; }
+  }
+
+</style>
+
+<style>
+/* === POLISH PASS · motion & interaction (ui-ux-pro-max + motion principles) === */
+button, a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--purple, #6C5CE7); outline-offset: 2px; }
+
+.nav button { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s, background 0.18s, opacity 0.18s; }
+.nav button:not(:disabled):hover { transform: translateY(-1px); }
+.nav button:not(:disabled):active { transform: scale(0.97); transition-duration: 0.08s; }
+.progress-fill { transition: width 0.5s cubic-bezier(0.22,1,0.36,1); }
+.stamp .v, .scene-counter { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="topbar">
+    <div class="logo">
+      <div class="dot">🌍</div>
+      <div>
+        <div>Planet Dashboard</div>
+        <div class="meta">Cycle 1B · 04-D · Narrative · Narrative</div>
+      </div>
+    </div>
+    <div class="scene-counter" id="scene-counter">Scene 1 of 7</div>
+  </header>
+
+  <div id="scene-stage"></div>
+
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width: 14%"></div></div>
+
+  <div class="nav">
+    <button id="back-btn" disabled>← Back</button>
+    <div class="credits" id="credits-text"></div>
+    <button class="next" id="next-btn">Begin →</button>
+  </div>
+</div>
+
+<script>
+const SCENES = [
+  {
+    "icon": "🌍",
+    "eyebrow": "I Am Speaking",
+    "title": "I am the planet you live on.",
+    "body": "I am the only one of my kind in your reach.<br><br>I have made the weather for as long as you have been alive, and far longer. I have kept my forests, my oceans, my air, the temperature you can live in.<br><br><em>Lately I am struggling. There are nine systems that keep me steady. Six of them are past the line. Let me show you, one at a time.</em>",
+    "next": "Continue"
+  },
+  {
+    "icon": "🌡️",
+    "eyebrow": "Wound 1 of 6 · My Climate",
+    "title": "I am running a fever.",
+    "body": "Every car you drive raises my temperature a little. Every meal that needed a flame. Every machine kept running.<br><br>I am now <b>24% past the line</b> where the weather you grew up with was promised to me.<br><br>You feel it in the heatwaves that don't end. In the fires in places that did not burn before. In the rain that comes all at once instead of when the crops need it.<br><br><em>That is one of my wounds.</em>",
+    "next": "Continue"
+  },
+  {
+    "icon": "🦋",
+    "eyebrow": "Wound 2 of 6 · My Wildlife",
+    "title": "I am losing my voices.",
+    "body": "The creatures that live on me — the birds, the insects, the fish — are vanishing about <b>a hundred times faster</b> than they would without you.<br><br>Whole food webs are unravelling. Quietly.<br><br>I am at <b>142% past the line</b> for this one.<br><br>That makes two.",
+    "next": "Continue"
+  },
+  {
+    "icon": "🌲",
+    "eyebrow": "Wound 3 of 6 · My Forests",
+    "title": "My forests are shrinking.",
+    "body": "Most of it for what you eat. For beef, for soy to feed the cattle, for palm oil, for coffee, for cocoa.<br><br>My forests sit at about <b>62% of what I once had</b>. The line you set was 75%.<br><br>There is less of me left to breathe.<br><br>That makes three.",
+    "next": "Continue"
+  },
+  {
+    "icon": "🚰",
+    "eyebrow": "Wound 4 of 6 · My Freshwater",
+    "title": "My rivers are running shallow.",
+    "body": "My aquifers — the water beneath your feet — are emptying in places where you have over-pumped them. My soil moisture is going faster than my rain can replace it.<br><br>I am <b>8% past the line</b>. Droughts and shortages are here already.<br><br><em>Four.</em>",
+    "next": "Continue"
+  },
+  {
+    "icon": "🧴",
+    "eyebrow": "Wound 5 of 6 · My Body",
+    "title": "You made things I cannot break down.",
+    "body": "Plastics. PFAS. Persistent chemicals. I cannot digest them. They sit in my soil, my water, my creatures.<br><br>They are inside you too, now. PFAS in your blood. Microplastics in your salt. Persistent chemicals in your fish.<br><br>This is my deepest wound — <b>65% past the line</b>. <em>You made them faster than I could learn them.</em><br><br>Five.",
+    "next": "Continue"
+  },
+  {
+    "icon": "📊",
+    "eyebrow": "The Tally · Six of Nine",
+    "title": "Six of my nine, then.",
+    "body": "Climate. Biosphere. Land. Freshwater. Novel entities. The chemistry of fertilisers in my rivers, too.<br><br>Six of my nine systems are past their lines.<br><br>Three of them still hold. The ocean's acid is rising but not yet over. My air's particles are heavy in places but not at planetary scale. <b>My ozone shield is healing</b> — you stopped what was harming it.<br><br>That last one matters. It is proof that you can hear me when I speak. It is the only wound you have closed. But it is enough proof that you could close the others, too, <em>if you chose to.</em><br><br>I am still here. Listen.",
+    "next": "Continue"
+  }
+];
+
+let idx = 0;
+
+function render() {
+  const s = SCENES[idx];
+  const stage = document.getElementById("scene-stage");
+  stage.innerHTML = `
+    <div class="scene">
+      <div class="icon">${s.icon}</div>
+      <div class="eyebrow">${s.eyebrow}</div>
+      <h1>${s.title}</h1>
+      <div class="body">${s.body}</div>
+    </div>
+  `;
+  document.getElementById("scene-counter").textContent = `Scene ${idx + 1} of ${SCENES.length}`;
+  document.getElementById("progress-fill").style.width = ((idx + 1) / SCENES.length * 100) + "%";
+
+  document.getElementById("back-btn").disabled = idx === 0;
+  const nextBtn = document.getElementById("next-btn");
+  if (idx < SCENES.length - 1) {
+    nextBtn.textContent = SCENES[idx].next + " →";
+    nextBtn.className = "next";
+  } else {
+    nextBtn.textContent = "Begin again ↻";
+    nextBtn.className = "next restart";
+  }
+}
+
+document.getElementById("next-btn").addEventListener("click", () => {
+  if (idx < SCENES.length - 1) {
+    idx++;
+  } else {
+    idx = 0;
+  }
+  render();
+});
+document.getElementById("back-btn").addEventListener("click", () => {
+  if (idx > 0) idx--;
+  render();
+});
+
+render();
+</script>
+<script>
+
+// Auto-fullscreen on first click (browsers require user gesture)
+function tryFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+document.addEventListener("click", function once() {
+  tryFullscreen();
+  document.removeEventListener("click", once);
+}, { once: true });
+
+// Hide cursor when idle (installation feel)
+let cursorTimer;
+function showCursor() {
+  document.body.style.cursor = "default";
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(() => { document.body.style.cursor = "none"; }, 2500);
+}
+document.addEventListener("mousemove", showCursor);
+document.addEventListener("touchstart", showCursor);
+showCursor();
+
+// Arrow keys + space to advance
+document.addEventListener("keydown", (e) => {
+  const next = document.getElementById("next-btn");
+  const back = document.getElementById("back-btn");
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+    if (next) next.click();
+    e.preventDefault();
+  } else if (e.key === "ArrowLeft" || e.key === "Backspace") {
+    if (back && !back.disabled) back.click();
+    e.preventDefault();
+  }
+});
+
+</script>
+</body>
+</html>

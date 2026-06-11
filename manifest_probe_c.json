@@ -1,0 +1,10 @@
+{
+  "name": "Probe C · Everyday",
+  "short_name": "Everyday",
+  "start_url": "./Cycle1B_02_DirectManipulation.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#FF7B5C",
+  "background_color": "#F6F4FB"
+}

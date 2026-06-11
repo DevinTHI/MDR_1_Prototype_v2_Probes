@@ -1,0 +1,10 @@
+{
+  "name": "Ambient \u00b7 Poetic",
+  "short_name": "Ambient E",
+  "start_url": "./Cycle1B_05_E_Ambient_Poetic.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#3D8A6B",
+  "background_color": "#000000"
+}

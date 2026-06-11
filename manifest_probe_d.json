@@ -1,0 +1,10 @@
+{
+  "name": "Probe D · Narrative",
+  "short_name": "Narrative",
+  "start_url": "./Cycle1B_02_D_DirectManipulation_Narrative.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#F2B441",
+  "background_color": "#F6F4FB"
+}

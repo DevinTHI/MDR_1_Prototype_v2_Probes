@@ -1,0 +1,10 @@
+{
+  "name": "Planet Chat \u00b7 Hybrid",
+  "short_name": "Chat B",
+  "start_url": "./Cycle1B_03_B_Conversational_Hybrid.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0EBFD9",
+  "background_color": "#F6F4FB"
+}

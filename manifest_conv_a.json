@@ -1,0 +1,10 @@
+{
+  "name": "Planet Chat \u00b7 Scientific",
+  "short_name": "Chat A",
+  "start_url": "./Cycle1B_03_A_Conversational_Scientific.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#6C5CE7",
+  "background_color": "#F6F4FB"
+}

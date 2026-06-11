@@ -1,0 +1,10 @@
+{
+  "name": "Probe E · Poetic",
+  "short_name": "Poetic",
+  "start_url": "./Cycle1B_02_E_DirectManipulation_Poetic.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#3D8A6B",
+  "background_color": "#F6F4FB"
+}

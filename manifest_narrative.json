@@ -1,0 +1,10 @@
+{
+  "name": "Planet Narrative",
+  "short_name": "Narrative",
+  "start_url": "./Cycle1B_04_NarrativeProgression.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1A1830",
+  "background_color": "#1A1830"
+}

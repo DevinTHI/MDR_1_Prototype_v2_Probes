@@ -1,0 +1,10 @@
+{
+  "name": "Estimate · Poetic",
+  "short_name": "Estimate E",
+  "start_url": "./Cycle1B_01_E_EstimateReveal_Poetic.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#3D8A6B",
+  "background_color": "#F6F4FB"
+}

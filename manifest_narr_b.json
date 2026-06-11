@@ -1,0 +1,10 @@
+{
+  "name": "Narrative \u00b7 Hybrid",
+  "short_name": "Narrative B",
+  "start_url": "./Cycle1B_04_B_NarrativeProgression_Hybrid.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#0EBFD9",
+  "background_color": "#1A1830"
+}

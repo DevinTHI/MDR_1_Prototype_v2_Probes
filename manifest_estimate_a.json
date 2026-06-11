@@ -1,0 +1,10 @@
+{
+  "name": "Estimate · Scientific",
+  "short_name": "Estimate A",
+  "start_url": "./Cycle1B_01_A_EstimateReveal_Scientific.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#6C5CE7",
+  "background_color": "#F6F4FB"
+}

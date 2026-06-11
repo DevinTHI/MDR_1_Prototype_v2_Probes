@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<link rel="manifest" href="manifest_probe_a.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Scientific" />
+<meta name="theme-color" content="#6C5CE7" />
+<title>Probe A · Scientific Frame · MDR Thesis</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg-page: #F6F4FB;
+    --bg-card: #ffffff;
+    --bg-soft: #F1ECFA;
+    --bg-muted: #E8E2F4;
+    --ink: #1A1830;
+    --ink-soft: #6F6B85;
+    --ink-faint: #B0ADC2;
+    --border: rgba(108, 92, 231, 0.10);
+    --border-strong: rgba(108, 92, 231, 0.22);
+    --purple: #6C5CE7;
+    --purple-dark: #4A3DBD;
+    --purple-soft: #EDE9FC;
+    --c-food: #FF7B5C;
+    --c-travel: #0EBFD9;
+    --c-home: #6C5CE7;
+    --c-stuff: #FF5C8A;
+    --safe: #2EB36B;
+    --safe-soft: #DCF2E5;
+    --risk: #E69528;
+    --risk-soft: #FBE9CC;
+    --high: #E03F3F;
+    --high-soft: #FBE0DD;
+    --crit: #8B1421;
+    --shadow-xs: 0 1px 2px rgba(26, 24, 48, 0.04);
+    --shadow-sm: 0 2px 8px rgba(26, 24, 48, 0.05);
+    --shadow-md: 0 8px 24px rgba(26, 24, 48, 0.07);
+    --shadow-lg: 0 14px 48px rgba(26, 24, 48, 0.10);
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg-page);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; }
+  .app { max-width: 1280px; margin: 0 auto; padding: 24px; animation: app-in 0.4s var(--ease-out) both; }
+  @keyframes app-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800; font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+  .logo .dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--c-travel));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .logo .meta { font-size: 11px; color: var(--ink-faint); font-weight: 500; }
+
+  .horizon-bar {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px; box-shadow: var(--shadow-xs);
+  }
+  .horizon-pill {
+    background: transparent; border: none;
+    padding: 7px 16px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    color: var(--ink-soft); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .horizon-pill:hover { color: var(--ink); }
+  .horizon-pill.active { background: var(--ink); color: #fff; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+  .icon-btn svg { width: 17px; height: 17px; stroke-width: 1.8; }
+  .icon-btn:hover { border-color: var(--border-strong); color: var(--purple); }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; animation: screen-in 0.4s var(--ease-out) both; }
+  .screen.active { display: block; }
+  @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== START SCREEN ===== */
+  .start-hero {
+    text-align: center; padding: 16px 0 24px;
+    max-width: 720px; margin: 0 auto;
+  }
+  .start-hero .eyebrow {
+    display: inline-block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--purple);
+    background: var(--purple-soft);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .start-hero h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 36px; font-weight: 800;
+    letter-spacing: -1px; line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .start-hero h1 .accent { color: var(--purple); }
+  .start-hero p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 560px; margin: 0 auto;
+  }
+
+  .step-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    margin-top: 32px;
+  }
+  .step-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+    position: relative;
+  }
+  .step-card:hover:not(.locked) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+  }
+  .step-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .step-card.done { border-color: var(--safe); }
+  .step-card .accent-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--purple), var(--c-travel));
+  }
+  .step-card.locked .accent-bar { background: var(--bg-muted); }
+  .step-card.done .accent-bar { background: var(--safe); }
+  .step-card-body { padding: 22px 24px 20px; }
+  .step-num {
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--purple);
+  }
+  .step-card.done .step-num { color: var(--safe); }
+  .step-card h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: -0.3px;
+    margin: 6px 0 8px;
+  }
+  .step-card p {
+    font-size: 13px; color: var(--ink-soft);
+    line-height: 1.55; min-height: 60px;
+  }
+  .step-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600;
+    margin-top: 16px;
+    color: var(--ink-faint);
+  }
+  .step-card.done .step-status { color: var(--safe); }
+  .step-card .check {
+    display: none; width: 14px; height: 14px;
+    background: var(--safe); color: #fff; border-radius: 50%;
+    align-items: center; justify-content: center;
+    font-size: 9px;
+  }
+  .step-card.done .check { display: inline-flex; }
+
+  /* ===== STEP BANNER ===== */
+  .step-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 16px 22px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-banner .tag {
+    display: inline-block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px; font-weight: 700;
+    color: var(--purple);
+    background: var(--purple-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .step-banner .title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px; font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .step-banner .desc {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .step-banner .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .step-banner .progress {
+    font-size: 11px; color: var(--ink-faint);
+    font-weight: 600;
+  }
+
+  /* ===== 3-COLUMN LAYOUT ===== */
+  .three-col {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.05fr) minmax(280px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+  .col { display: flex; flex-direction: column; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 22px;
+    flex: 1;
+    display: flex; flex-direction: column;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .card-meta {
+    font-size: 11px;
+    color: var(--ink-faint);
+    background: var(--bg-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* CATEGORY TABS */
+  .cat-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 16px;
+  }
+  .cat-tab {
+    background: transparent;
+    border: none;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    letter-spacing: -0.1px;
+  }
+  .cat-tab .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .cat-tab[data-cat="food"]   .dot { background: var(--c-food); }
+  .cat-tab[data-cat="travel"] .dot { background: var(--c-travel); }
+  .cat-tab[data-cat="home"]   .dot { background: var(--c-home); }
+  .cat-tab[data-cat="stuff"]  .dot { background: var(--c-stuff); }
+  .cat-tab:hover { color: var(--ink); }
+  .cat-tab.active {
+    background: var(--bg-card);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* SLIDERS */
+  .slider-list { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .slider-row { display: flex; flex-direction: column; gap: 8px; }
+  .slider-info { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .slider-label-block { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .slider-label { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -0.1px; }
+  .slider-hint { font-size: 11px; color: var(--ink-soft); font-weight: 500; }
+  .slider-val {
+    background: var(--bg-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    transition: all 0.2s;
+    min-width: 80px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .slider-val.bump { background: var(--purple-soft); color: var(--purple-dark); transform: scale(1.04); }
+  .slider-input {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    background: transparent; cursor: pointer; height: 14px;
+  }
+  .slider-input::-webkit-slider-runnable-track {
+    height: 5px;
+    background: linear-gradient(90deg, var(--safe) 0%, var(--risk) 55%, var(--high) 100%);
+    border-radius: 999px;
+  }
+  .slider-input::-moz-range-track {
+    height: 5px;
+    background: linear-gradient(90deg, var(--safe) 0%, var(--risk) 55%, var(--high) 100%);
+    border-radius: 999px;
+  }
+  .slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--purple);
+    box-shadow: 0 2px 8px rgba(108, 92, 231, 0.3);
+    margin-top: -6.5px; cursor: grab;
+  }
+  .slider-input::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; border: 2.5px solid var(--purple);
+    cursor: grab;
+  }
+  .cat-summary {
+    margin-top: 16px; padding: 12px 14px;
+    background: var(--bg-soft);
+    border-radius: var(--r-sm);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px;
+  }
+  .cat-summary .label { color: var(--ink-soft); font-weight: 500; }
+  .cat-summary .val {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700; font-size: 14px; color: var(--ink);
+  }
+
+  /* WEDGE */
+  .wedge-toggles {
+    display: flex; gap: 4px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 14px;
+  }
+  .wedge-toggle {
+    flex: 1;
+    background: transparent; border: none;
+    padding: 7px 8px; border-radius: 8px;
+    font-size: 11px; font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .wedge-toggle:hover { color: var(--ink); }
+  .wedge-toggle.active {
+    background: var(--bg-card); color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+  .wedge-stage { display: flex; justify-content: center; flex: 1; align-items: center; padding: 6px 0; }
+  .wedge-svg { width: 100%; max-width: 360px; height: auto; display: block; }
+  .wedge-status {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 12px;
+  }
+  .ws-cell {
+    text-align: center;
+    padding: 10px 6px;
+    background: var(--bg-soft);
+    border-radius: var(--r-sm);
+  }
+  .ws-cell .v {
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px; font-weight: 700; line-height: 1;
+  }
+  .ws-cell.safe .v { color: var(--safe); }
+  .ws-cell.risk .v { color: var(--risk); }
+  .ws-cell.high .v { color: var(--high); }
+  .ws-cell .l {
+    font-size: 10px; color: var(--ink-soft);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px; font-weight: 600;
+  }
+
+  /* COLUMN 3: INFO PANEL — variants per step */
+  .info-stack { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .info-block {
+    background: var(--bg-soft);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+    border: 1px solid transparent;
+  }
+  .info-block.primary {
+    background: linear-gradient(135deg, rgba(108, 92, 231, 0.08), rgba(14, 191, 217, 0.04));
+    border-color: var(--border-strong);
+  }
+  .info-block.sci {
+    background: #F8F6FD;
+    border-left: 3px solid var(--purple);
+    border-radius: var(--r-sm);
+  }
+  .info-block.everyday {
+    background: linear-gradient(135deg, #FFF1ED, #FEEBF1);
+    border-color: rgba(255, 92, 138, 0.18);
+  }
+  .info-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+  }
+  .info-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .info-body {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+  .info-metric {
+    font-family: 'Manrope', sans-serif;
+    font-size: 26px; font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--purple-dark);
+    margin-top: 8px;
+    line-height: 1;
+  }
+  .info-metric-unit { font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-left: 6px; }
+  .info-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .info-chip {
+    font-size: 10.5px; font-weight: 600;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+  }
+  .info-chip.warn { background: var(--risk-soft); color: #7A4F0B; border-color: transparent; }
+  .info-chip.bad { background: var(--high-soft); color: #832222; border-color: transparent; }
+  .info-icon-big {
+    font-size: 28px; margin-bottom: 4px;
+  }
+  .everyday-quote {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--c-stuff);
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+  }
+  .citation {
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* CTA */
+  .cta-row {
+    display: flex; justify-content: flex-end; gap: 10px;
+    margin-top: 6px;
+  }
+  .cta {
+    background: linear-gradient(135deg, var(--purple), var(--c-travel));
+    color: #fff; border: none;
+    padding: 14px 28px;
+    border-radius: 999px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+    transition: transform 0.15s;
+    letter-spacing: -0.1px;
+  }
+  .cta:hover { transform: translateY(-1px); }
+  .cta.secondary {
+    background: var(--bg-card);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* ===== SURVEY SCREEN ===== */
+  .survey-shell {
+    max-width: 720px; margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .survey-shell .eyebrow {
+    display: inline-block;
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--purple);
+    background: var(--purple-soft);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .survey-shell h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.6px;
+    margin-bottom: 8px;
+  }
+  .survey-shell .lead {
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .q-block {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-block:last-of-type { border-bottom: none; }
+  .q-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px; font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    letter-spacing: -0.1px;
+  }
+  .q-helper {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .sam-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px;
+    font-size: 11px; color: var(--ink-faint);
+  }
+  .sam-row .v-now {
+    background: var(--purple-soft);
+    color: var(--purple-dark);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .likert-group { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .likert-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .likert-item:hover { border-color: var(--border-strong); background: var(--bg-soft); }
+  .likert-item input { accent-color: var(--purple); }
+  .likert-item.checked { border-color: var(--purple); background: var(--purple-soft); }
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 80px;
+    margin-top: 8px;
+    background: var(--bg-card);
+  }
+  textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-soft); }
+
+  .survey-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 16px;
+  }
+  .survey-actions .note { font-size: 12px; color: var(--ink-soft); }
+
+  /* ===== FINISH SCREEN ===== */
+  .finish-shell {
+    max-width: 640px; margin: 60px auto;
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 48px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .finish-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--safe), var(--c-travel));
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 18px;
+  }
+  .finish-shell h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 28px; font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 10px;
+  }
+  .finish-shell p { color: var(--ink-soft); margin-bottom: 22px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1080px) {
+    .three-col { grid-template-columns: 1fr; }
+    .step-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .app { padding: 16px; }
+    .horizon-bar { display: none; }
+    .start-hero h1 { font-size: 26px; }
+  }
+
+  /* === TABLET / DEPLOYMENT OPTIMISATION === */
+  @media (pointer: coarse) {
+    .slider-input::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -10px; }
+    .slider-input::-moz-range-thumb { width: 26px; height: 26px; }
+    .slider-input::-webkit-slider-runnable-track { height: 8px; }
+    .slider-input::-moz-range-track { height: 8px; }
+    .cat-tab { padding: 14px 8px; font-size: 13px; }
+    .wedge-toggle { padding: 11px 10px; font-size: 12px; }
+  }
+  @media (max-width: 1100px) {
+    .three-col { grid-template-columns: 1fr; }
+    .app { max-width: 100%; padding: 16px; }
+  }
+
+</style>
+
+<style>
+/* === POLISH PASS · motion & interaction (ui-ux-pro-max + motion principles) === */
+button, a { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--purple, #6C5CE7); outline-offset: 2px; }
+
+.cta, .cat-tab, .horizon-pill, .icon-btn { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), box-shadow 0.18s, background 0.18s, border-color 0.18s, color 0.18s; }
+.cta:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(108,92,231,0.25); }
+.cta:active, .cat-tab:active, .horizon-pill:active, .icon-btn:active { transform: scale(0.97); transition-duration: 0.08s; }
+.info-metric, .cat-summary .val { font-variant-numeric: tabular-nums; }
+.info-block { transition: box-shadow 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.25s; }
+.card { transition: box-shadow 0.25s cubic-bezier(0.22,1,0.36,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="dot">🌍</div>
+      <div>
+        <div>Planet Dashboard</div>
+        <div class="meta">Probe A · Scientific Frame · MDR Thesis</div>
+      </div>
+    </div>
+    
+    <div class="topbar-right"></div>
+  </header>
+
+  <!-- ===== SCREEN: START ===== -->
+  
+
+  <!-- ===== SCREEN: SIMULATOR ===== -->
+  <section class="screen active" id="screen-simulator">
+    <div class="step-banner">
+      <span class="tag" id="banner-tag">Probe A</span>
+      <div>
+        <div class="title" id="banner-title">Scientific Frame</div>
+        <div class="desc" id="banner-desc">Translation tested through expert language — control variables, transgression percentages, mechanisms. Move the sliders, read the science.</div>
+      </div>
+      
+    </div>
+
+    <div class="three-col">
+
+      <!-- COLUMN 1: SLIDERS -->
+      <div class="col">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Your lifestyle</div>
+            <span class="card-meta" id="sliders-meta">4 dials</span>
+          </div>
+          <div class="cat-tabs">
+            <button class="cat-tab active" data-cat="food"><span class="dot"></span>Food</button>
+            <button class="cat-tab" data-cat="travel"><span class="dot"></span>Travel</button>
+            <button class="cat-tab" data-cat="home"><span class="dot"></span>Home</button>
+            <button class="cat-tab" data-cat="stuff"><span class="dot"></span>Stuff</button>
+          </div>
+          <div class="slider-list" id="slider-list"></div>
+          <div class="cat-summary">
+            <span class="label" id="cat-summary-label">Annual CO₂e from this area</span>
+            <span class="val" id="cat-annual">0.0 t/yr</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: WEDGE CHART -->
+      <div class="col">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="wedge-title">Planetary boundaries</div>
+            <span class="card-meta" id="wedge-meta">Richardson 2023</span>
+          </div>
+          <div class="wedge-toggles">
+            <button class="wedge-toggle" data-mode="baseline" id="wt-base">Earth today</button>
+            <button class="wedge-toggle active" data-mode="combined" id="wt-comb">+ your decade</button>
+            <button class="wedge-toggle" data-mode="user" id="wt-user">Just you</button>
+          </div>
+          <div class="wedge-stage" id="wedge-stage"></div>
+          <div class="wedge-status">
+            <div class="ws-cell safe"><div class="v" id="ws-safe">3</div><div class="l">Safe</div></div>
+            <div class="ws-cell risk"><div class="v" id="ws-risk">0</div><div class="l">Risk</div></div>
+            <div class="ws-cell high"><div class="v" id="ws-high">6</div><div class="l">Transgressed</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMN 3: CAUSE-EFFECT INFO PANEL (CHANGES PER STEP) -->
+      <div class="col">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" id="info-card-title">Cause &amp; effect</div>
+            <span class="card-meta" id="info-card-mode">Scientific</span>
+          </div>
+          <div class="info-stack" id="info-stack">
+            <!-- populated by JS based on step -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+  </section>
+
+  <!-- ===== SCREEN: SURVEY ===== -->
+  
+
+  <!-- ===== SCREEN: FINISH ===== -->
+  
+
+</div>
+
+<script>
+/* ========== CONSTANTS ========== */
+const C = {
+  OLYMPIC_POOL_M3: 2500, PITCH_M2: 7140, RETURN_LHR_JFK_TONNES: 1.4,
+  FAIR_SHARE_PER_YR_T: 2,
+  FAIR_PER_YR: { climate: 2000, biosphere: 1, land: 2000, freshwater: 575000, biogeo: 8900, ocean: 1, aerosols: 1, ozone: 1, novel: 1000 }
+};
+const BASELINE = { climate: 70, biosphere: 90, land: 60, freshwater: 55, biogeo: 85, ocean: 35, aerosols: 30, ozone: 20, novel: 80 };
+
+/* ========== STEP META ========== */
+const STEP_META = {
+  1: { tag: 'Step 01', title: 'Scientific framing', desc: 'Column three uses boundary names, control variables, and transgression percentages.', infoMode: 'Scientific' },
+  2: { tag: 'Step 02', title: 'Hybrid framing',   desc: 'Column three pairs each scientific boundary with a plain-language translation.',     infoMode: 'Hybrid' },
+  3: { tag: 'Step 03', title: 'Everyday framing', desc: 'Column three speaks in plain stories — no jargon, only consequences.',                  infoMode: 'Everyday' },
+  4: { tag: 'Probe D', title: 'Narrative framing', desc: 'Column three speaks in first person — the planet addresses you directly.',            infoMode: 'Narrative' },
+  5: { tag: 'Probe E', title: 'Poetic framing',    desc: 'Column three speaks in compressed, image-led lines — metaphor, rhythm, no exposition.', infoMode: 'Poetic' }
+};
+
+/* ========== SCIENCE / EFFECTS LIBRARIES ========== */
+const SCIENCE = {
+  climate:    { name: 'Climate change',          short: 'Climate',    control: 'CO₂ concentration (ppm)',    detail: 'Anthropogenic radiative forcing has pushed atmospheric CO₂ past 420 ppm against a 350 ppm boundary.' },
+  biosphere:  { name: 'Biosphere integrity',     short: 'Biosphere',  control: 'BII + E/MSY',                detail: 'Biodiversity Intactness Index drops as habitat loss accelerates extinction rates 100× background.' },
+  biogeo:     { name: 'Biogeochemical flows',    short: 'N + P',      control: 'Tg N/yr to ocean',           detail: 'Industrial fertilizer pushes nitrogen and phosphorus flows several times past safe boundaries.' },
+  land:       { name: 'Land-system change',      short: 'Land',       control: '% forest cover remaining',   detail: 'Global forest cover sits at ~62% of pre-industrial extent; the safe boundary is 75%.' },
+  freshwater: { name: 'Freshwater change',       short: 'Water',      control: 'Blue + green water flux',    detail: 'Both blue (rivers, aquifers) and green (soil) water transgressed in Richardson 2023.' },
+  novel:      { name: 'Novel entities',          short: 'Novel',      control: 'Synthetic chemicals (kg)',   detail: 'Microplastics, PFAS, and persistent chemicals exceed assimilation capacity at planetary scale.' },
+  ozone:      { name: 'Stratospheric ozone',     short: 'Ozone',      control: 'O₃ concentration (DU)',      detail: 'Stratospheric ozone is the one major boundary recovering — Montreal Protocol working.' },
+  aerosols:   { name: 'Atmospheric aerosols',    short: 'Aerosols',   control: 'Aerosol Optical Depth (AOD)', detail: 'Particulate loading varies regionally; not yet globally transgressed but locally severe.' },
+  ocean:      { name: 'Ocean acidification',     short: 'Ocean',      control: 'Aragonite saturation Ωarag', detail: 'Approaching the boundary as oceans absorb anthropogenic CO₂ and pH falls.' }
+};
+
+const EFFECTS = {
+  climate:    { icon: '🌡️', title: 'The planet heats up',           ok: 'Temperatures stay liveable',       strain: 'Hotter summers, harder harvests',     push: 'Extreme heat becomes the new normal' },
+  biosphere:  { icon: '🦋', title: 'Wildlife loses ground',          ok: 'Ecosystems can recover',           strain: 'Species and habitats shrink',         push: 'Mass die-offs and collapsed food webs' },
+  biogeo:     { icon: '💧', title: 'Rivers and lakes choke',         ok: 'Waters stay clean',                strain: 'Algae blooms and dead zones spread',  push: 'Fertilizer runoff poisons waterways' },
+  land:       { icon: '🌲', title: 'Forests are squeezed',           ok: 'Enough wild land remains',         strain: 'Habitat cleared for food',            push: 'Nature replaced by farms and sprawl' },
+  freshwater: { icon: '🚰', title: 'Fresh water runs low',           ok: 'Rivers and aquifers keep up',      strain: 'Droughts and shortages bite',         push: 'Communities compete for dwindling water' },
+  novel:      { icon: '🧴', title: 'Plastic and chemicals build up', ok: 'Waste stays manageable',           strain: 'Microplastics and toxins spread',     push: 'Pollution in soil, blood, and food' },
+  ozone:      { icon: '☀️', title: 'The sun shield holds (mostly)',  ok: 'Protection from UV holds',         strain: 'More skin and crop damage',           push: 'A thinner shield over everyone' },
+  aerosols:   { icon: '🌫️', title: 'Air gets harder to breathe',     ok: 'Air quality stays OK',             strain: 'Smog and haze worsen',                push: 'Pollution harms lungs at scale' },
+  ocean:      { icon: '🐠', title: 'Oceans struggle — coral fades',  ok: 'Seas support marine life',         strain: 'Coral bleaches, fisheries strain',    push: 'Acid seas and empty fisheries' }
+};
+
+const SLIDER_EFFECTS = {
+  meat_pct:      { label: 'eating more meat',        pushes: ['climate','biosphere','land'],      up: 'clears land for livestock and warms the planet' },
+  dairy:         { label: 'more dairy',              pushes: ['climate','biogeo'],                up: 'adds farm pollution and warming gases' },
+  food_waste:    { label: 'throwing out food',       pushes: ['climate','land','freshwater'],     up: 'wastes the water and land used to grow it' },
+  imports:       { label: 'imported food',           pushes: ['climate'],                         up: 'flies food around the world — more carbon' },
+  short_flights: { label: 'short flights',           pushes: ['climate','ocean','aerosols'],      up: 'belches heat-trapping exhaust high in the sky' },
+  long_flights:  { label: 'long flights',            pushes: ['climate','ocean'],                 up: 'one trip can equal months of driving' },
+  commute_km:    { label: 'driving daily',           pushes: ['climate','aerosols'],              up: 'fills the air with exhaust every weekday' },
+  ev_share:      { label: 'electric driving',        pushes: ['climate'],                         up: 'slashes tailpipe pollution from your trips' },
+  thermostat:    { label: 'heating higher',          pushes: ['climate'],                         up: 'burns more fuel to warm your home' },
+  showers:       { label: 'long hot showers',        pushes: ['freshwater','climate'],            up: 'pulls more water and energy through the house' },
+  ac_use:        { label: 'air conditioning',        pushes: ['climate','ozone'],                 up: 'runs cooling that heats the planet too' },
+  standby:       { label: 'devices on standby',      pushes: ['climate'],                         up: 'leaks electricity 24/7 for no real use' },
+  fashion:       { label: 'buying more clothes',     pushes: ['novel','freshwater','biosphere'],  up: 'floods landfills and rivers with textile waste' },
+  phone_years:   { label: 'upgrading phones often',  pushes: ['novel'],                           up: 'piles up e-waste and mined metals' },
+  electronics:   { label: 'new gadgets',             pushes: ['novel','biosphere'],               up: 'adds mining, waste, and rare materials' },
+  orders:        { label: 'more deliveries',         pushes: ['novel','climate'],                 up: 'wraps stuff in plastic and vans on the road' }
+};
+
+
+const NARRATIVE = {
+  climate:    { speaker: 'The Climate',         body: "I'm running a fever. Every car you drive, every meal that needed a flame, raises my temperature a little more. My summers are getting harder to bear. Listen — I'm telling you what's happening." },
+  biosphere:  { speaker: 'The Biosphere',       body: "I'm losing my voices. A hundred times more of my creatures vanish each year than should. When my forests are cut for your dinner, I'm thinning. Stay with me." },
+  biogeo:     { speaker: 'The Rivers and Lakes',body: "Your fields are too rich for me. The fertilizer washes into my streams and I choke on it. The dead zones in my seas were once teeming. I remember." },
+  land:       { speaker: 'The Land',            body: "My forests are shrinking. You've cleared a quarter of my coverage already. Every breakfast, every wardrobe, every newspaper takes a little more of me. There's less of me left to breathe." },
+  freshwater: { speaker: 'The Freshwater',      body: "My rivers run shallower each year. The aquifers beneath your feet are emptying. I move where you ask me to — but I cannot move forever." },
+  novel:      { speaker: 'The Novel Entities',  body: "You've made things I can't break down. They sit in my soil, my water, my creatures. They're inside you too, now — though you may not notice." },
+  ozone:      { speaker: 'The Ozone Shield',    body: "My shield is healing. You stopped what was harming it, and I'm growing back. Thank you. This is the only problem you've solved, but it proves you can." },
+  aerosols:   { speaker: 'The Air',             body: "I'm thickening. In some of your cities you can taste me. Your lungs are paying for what you've burned. I am the air you live inside." },
+  ocean:      { speaker: 'The Ocean',           body: "I'm becoming acid. The shells of my smallest creatures are dissolving. The corals bleach. The fish are leaving. I hold most of what you breathe — please remember me." }
+};
+
+const POETIC = {
+  climate:    { lines: ["A long, slow fever.", "The ice forgets itself.", "The summer keeps coming."] },
+  biosphere:  { lines: ["Each silence — ", "a song that won't return.", "The web unravels."] },
+  biogeo:     { lines: ["We feed the fields too well.", "The rivers carry the surplus.", "The sea grows silent."] },
+  land:       { lines: ["Forests fall in the time", "it takes to cook a meal.", "Something breathes less."] },
+  freshwater: { lines: ["Rivers grow shy.", "The wells grow long.", "The rain forgets the way."] },
+  novel:      { lines: ["What we made", "becomes the world.", "What we made", "becomes the body."] },
+  ozone:      { lines: ["One wound, healing.", "Proof that we can stop.", "Proof that we did stop."] },
+  aerosols:   { lines: ["The sky thickens.", "The lungs darken.", "We trade clarity for heat."] },
+  ocean:      { lines: ["Shells thin.", "Reefs bleach white.", "The sea remembers acid."] }
+};
+
+const CATEGORY_BOUNDARIES = {
+  food:   ['climate','biosphere','biogeo','land','freshwater'],
+  travel: ['climate','ocean','aerosols'],
+  home:   ['climate','freshwater','ozone'],
+  stuff:  ['novel','biosphere','land']
+};
+const CATEGORY_LABEL = { food: 'Your food choices', travel: 'Your travel patterns', home: 'Your home energy', stuff: 'Your shopping habits' };
+
+/* ========== SLIDERS ========== */
+const SLIDERS = [
+  { id: 'meat_pct', category: 'food', label: 'Meat in your diet', hint: 'share of meals with meat',
+    min: 0, max: 100, step: 5, default: 30, format: v => v + '%',
+    impact(v) { const t = v/100; return { co2e_kg: t*2000, water_L: t*500000, land_m2: t*4000, nitrogen_g: t*25000, biosphere_pts: t*0.7 }; } },
+  { id: 'dairy', category: 'food', label: 'Dairy intake', hint: 'cheese, milk, yoghurt',
+    min: 0, max: 3, step: 1, default: 1, format: v => ['none','light','moderate','heavy'][v],
+    impact(v) { const f=[0,0.15,0.35,0.6][v]; return { co2e_kg: f*600, water_L: f*120000, land_m2: f*500, nitrogen_g: f*7000 }; } },
+  { id: 'food_waste', category: 'food', label: 'Food waste', hint: 'share of food thrown out',
+    min: 0, max: 40, step: 5, default: 15, format: v => v + '%',
+    impact(v) { const f=v/100; return { co2e_kg: f*1200, water_L: f*200000, land_m2: f*800 }; } },
+  { id: 'imports', category: 'food', label: 'Imported foods', hint: 'out-of-season, air-freight',
+    min: 0, max: 100, step: 5, default: 25, format: v => v + '%',
+    impact(v) { const f=v/100; return { co2e_kg: f*400, water_L: f*30000 }; } },
+
+  { id: 'short_flights', category: 'travel', label: 'Short flights / yr', hint: 'under 1,500 km return',
+    min: 0, max: 8, step: 1, default: 1, format: v => v + (v===1?' flight':' flights'),
+    impact(v) { return { co2e_kg: v*370, ocean_pts: v*0.3, aerosols_pts: v*0.2 }; } },
+  { id: 'long_flights', category: 'travel', label: 'Long flights / yr', hint: 'intercontinental return',
+    min: 0, max: 6, step: 1, default: 0, format: v => v + (v===1?' flight':' flights'),
+    impact(v) { return { co2e_kg: v*1630, ocean_pts: v*1.0, aerosols_pts: v*0.4 }; } },
+  { id: 'commute_km', category: 'travel', label: 'Daily drive (km)', hint: 'commute + errands by car',
+    min: 0, max: 80, step: 5, default: 5, format: v => v + ' km',
+    impact(v) { const km = v*250 + v*50; return { co2e_kg: km*0.170, novel_g: km*0.1, aerosols_pts: km*0.001 }; } },
+  { id: 'ev_share', category: 'travel', label: 'EV share', hint: '% of driving electric',
+    min: 0, max: 100, step: 10, default: 30, format: v => v + '%',
+    impact(v) { const km = state.values.commute_km*250 + state.values.commute_km*50; return { co2e_kg: -km*0.170*(v/100)*0.72 }; } },
+
+  { id: 'thermostat', category: 'home', label: 'Winter thermostat', hint: 'set-point in cold months',
+    min: 16, max: 26, step: 1, default: 19, format: v => v + '°C',
+    impact(v) { const a = Math.max(0, v-18); return { co2e_kg: a*240*0.242, ozone_pts: a*0.05 }; } },
+  { id: 'showers', category: 'home', label: 'Hot showers / day', hint: 'length and frequency',
+    min: 0, max: 4, step: 1, default: 1, format: v => ['none','1 short','1 normal','1 long','2+ long'][v],
+    impact(v) { const k=[0,250,500,900,1800][v], l=[0,12000,25000,45000,90000][v]; return { co2e_kg: k*0.242, water_L: l }; } },
+  { id: 'ac_use', category: 'home', label: 'Air conditioning', hint: 'use through the year',
+    min: 0, max: 2, step: 1, default: 0, format: v => ['none','summer','year-round'][v],
+    impact(v) { const f=[0,0.5,1.5][v]; return { co2e_kg: f*1000, ozone_pts: f*0.3 }; } },
+  { id: 'standby', category: 'home', label: 'Standby loads', hint: 'phantom electricity',
+    min: 0, max: 2, step: 1, default: 1, format: v => ['unplug','partial','always-on'][v],
+    impact(v) { const f=[0,0.4,1.0][v]; return { co2e_kg: f*250 }; } },
+
+  { id: 'fashion', category: 'stuff', label: 'New clothing / yr', hint: 'fast-fashion items',
+    min: 0, max: 60, step: 2, default: 8, format: v => v + ' items',
+    impact(v) { return { co2e_kg: v*7, water_L: v*2300, novel_g: v*12, biosphere_pts: v*0.05 }; } },
+  { id: 'phone_years', category: 'stuff', label: 'Phone upgrade cycle', hint: 'years between phones',
+    min: 1, max: 6, step: 1, default: 3, format: v => 'every ' + v + ' yr',
+    impact(v) { return { co2e_kg: 66/v, novel_g: 200/v }; } },
+  { id: 'electronics', category: 'stuff', label: 'New electronics / yr', hint: 'laptops, gadgets',
+    min: 0, max: 5, step: 1, default: 1, format: v => v + ' items',
+    impact(v) { return { co2e_kg: v*200, novel_g: v*80, biosphere_pts: v*0.1 }; } },
+  { id: 'orders', category: 'stuff', label: 'Online orders / wk', hint: 'parcels delivered',
+    min: 0, max: 10, step: 1, default: 2, format: v => v + ' / wk',
+    impact(v) { return { co2e_kg: v*52*0.5, novel_g: v*52*12 }; } }
+];
+
+const PRESET_MINDFUL = { meat_pct:30, dairy:1, food_waste:15, imports:25, short_flights:1, long_flights:0, commute_km:5, ev_share:30, thermostat:19, showers:1, ac_use:0, standby:1, fashion:8, phone_years:3, electronics:1, orders:2 };
+
+/* ========== STATE ========== */
+const state = {
+  values: {}, horizon: 10, category: 'food', wedgeMode: 'combined',
+  currentStep: 1, completed: { 1: false, 2: false, 3: false },
+  surveys: { 1: null, 2: null, 3: null },
+  studyStart: Date.now(),
+  participantId: 'P-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+  events: [],
+  lastSliderId: null
+};
+SLIDERS.forEach(s => state.values[s.id] = s.default);
+// PRESET_MINDFUL removed for probe — sliders start at neutral defaults
+
+/* ========== IMPACT MATH ========== */
+function blankImpact() { return { co2e_kg:0, water_L:0, land_m2:0, nitrogen_g:0, phosphorus_g:0, novel_g:0, aerosols_pts:0, ozone_pts:0, biosphere_pts:0, ocean_pts:0 }; }
+function annualImpact() {
+  const t = blankImpact();
+  SLIDERS.forEach(s => {
+    const i = s.impact(state.values[s.id]) || {};
+    Object.keys(t).forEach(k => t[k] += (i[k] || 0));
+  });
+  t.co2e_kg = Math.max(0, t.co2e_kg);
+  return t;
+}
+function categoryAnnualCo2() {
+  let co2 = 0;
+  SLIDERS.filter(s => s.category === state.category).forEach(s => {
+    const i = s.impact(state.values[s.id]) || {};
+    co2 += i.co2e_kg || 0;
+  });
+  return Math.max(0, co2) / 1000;
+}
+function horizonImpact() {
+  const yr = annualImpact();
+  const total = blankImpact();
+  Object.keys(total).forEach(k => total[k] = yr[k] * state.horizon);
+  return { yr, total };
+}
+function userBoundaryContribution(yr) {
+  function add(value, fairShare) { return Math.min(60, (value / fairShare) * 15); }
+  return {
+    climate:    add(yr.co2e_kg, C.FAIR_PER_YR.climate),
+    biosphere:  add(yr.biosphere_pts, C.FAIR_PER_YR.biosphere),
+    land:       add(yr.land_m2, C.FAIR_PER_YR.land),
+    freshwater: add(yr.water_L, C.FAIR_PER_YR.freshwater),
+    biogeo:     add(yr.nitrogen_g, C.FAIR_PER_YR.biogeo),
+    ocean:      add(yr.ocean_pts + yr.co2e_kg/2000, C.FAIR_PER_YR.ocean),
+    aerosols:   add(yr.aerosols_pts, C.FAIR_PER_YR.aerosols),
+    ozone:      add(yr.ozone_pts, C.FAIR_PER_YR.ozone),
+    novel:      add(yr.novel_g, C.FAIR_PER_YR.novel)
+  };
+}
+
+/* ========== WEDGE ========== */
+const BOUNDARIES = [
+  { key: 'climate',    angle: -90 },
+  { key: 'biosphere',  angle: -50 },
+  { key: 'biogeo',     angle: -10 },
+  { key: 'land',       angle: 30 },
+  { key: 'freshwater', angle: 70 },
+  { key: 'novel',      angle: 110 },
+  { key: 'ozone',      angle: 150 },
+  { key: 'aerosols',   angle: 190 },
+  { key: 'ocean',      angle: 230 }
+];
+function polarToCartesian(cx, cy, r, ad) {
+  const r2 = (ad - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(r2), y: cy + r * Math.sin(r2) };
+}
+function arcPath(cx, cy, rI, rO, a1, a2) {
+  const so = polarToCartesian(cx, cy, rO, a2);
+  const eo = polarToCartesian(cx, cy, rO, a1);
+  const si = polarToCartesian(cx, cy, rI, a1);
+  const ei = polarToCartesian(cx, cy, rI, a2);
+  const lg = Math.abs(a2 - a1) > 180 ? 1 : 0;
+  return `M ${so.x} ${so.y} A ${rO} ${rO} 0 ${lg} 0 ${eo.x} ${eo.y} L ${si.x} ${si.y} A ${rI} ${rI} 0 ${lg} 1 ${ei.x} ${ei.y} Z`;
+}
+function describeArc(cx, cy, r, sa, ea) {
+  const s = polarToCartesian(cx, cy, r, ea);
+  const e = polarToCartesian(cx, cy, r, sa);
+  const lg = Math.abs(ea - sa) > 180 ? 1 : 0;
+  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${lg} 0 ${e.x} ${e.y}`;
+}
+function scoreColor(s) {
+  if (s < 50) return '#2EB36B';
+  if (s < 75) return '#E69528';
+  if (s < 100) return '#E03F3F';
+  return '#8B1421';
+}
+function getWedgeShortLabel(key) {
+  // Step 1: scientific name. Step 3: everyday short. Step 2: scientific (parens of everyday).
+  if (state.currentStep === 3) return EFFECTS[key].title.split(' ').slice(0, 2).join(' ').replace(/—/g, '').trim() || SCIENCE[key].short;
+  return SCIENCE[key].short;
+}
+function renderWedge() {
+  const cx = 200, cy = 200, rSafe = 70, rMax = 175;
+  const wAng = 360 / BOUNDARIES.length;
+  const gap = 1.8;
+  const user = userBoundaryContribution(annualImpact());
+  const mode = state.wedgeMode;
+  let wedges = '', baseRings = '', labels = '';
+  let safeC = 0, riskC = 0, highC = 0;
+
+  BOUNDARIES.forEach(b => {
+    const base = BASELINE[b.key];
+    const userAdd = user[b.key] || 0;
+    let draw;
+    if (mode === 'baseline') draw = base;
+    else if (mode === 'user') draw = userAdd;
+    else draw = Math.min(120, base + userAdd);
+    const combined = Math.min(120, base + userAdd);
+    if (combined < 50) safeC++; else if (combined < 75) riskC++; else highC++;
+
+    const frac = Math.min(1.15, draw / 100);
+    const rOuter = rSafe + frac * (rMax - rSafe);
+    const a1 = b.angle - wAng/2 + gap/2;
+    const a2 = b.angle + wAng/2 - gap/2;
+    const color = scoreColor(draw);
+    wedges += `<path d="${arcPath(cx, cy, rSafe, rOuter, a1, a2)}" fill="${color}" opacity="0.9"/>`;
+
+    if (mode === 'combined' || mode === 'baseline') {
+      const rBase = rSafe + (base / 100) * (rMax - rSafe);
+      baseRings += `<path d="${describeArc(cx, cy, rBase, a1, a2)}" fill="none" stroke="#1A1830" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.45"/>`;
+    }
+
+    const lp = polarToCartesian(cx, cy, rMax + 22, b.angle);
+    let ta = 'middle';
+    if (b.angle > -80 && b.angle < 80) ta = 'start';
+    if (b.angle > 100 && b.angle < 260) ta = 'end';
+    if (Math.abs(b.angle) < 15 || Math.abs(b.angle - 180) < 15) ta = 'middle';
+    const label = getWedgeShortLabel(b.key);
+    labels += `<text x="${lp.x}" y="${lp.y}" text-anchor="${ta}" font-family="Manrope,sans-serif" font-size="11" font-weight="700" fill="#1A1830" dominant-baseline="central">${label}</text>`;
+  });
+
+  const rings = `
+    <circle cx="${cx}" cy="${cy}" r="${rSafe + 0.5*(rMax-rSafe)}" fill="none" stroke="#E6E0F2" stroke-width="1" stroke-dasharray="2 4" opacity="0.6"/>
+    <circle cx="${cx}" cy="${cy}" r="${rSafe + 0.75*(rMax-rSafe)}" fill="none" stroke="#E6E0F2" stroke-width="1" stroke-dasharray="2 4" opacity="0.6"/>
+    <circle cx="${cx}" cy="${cy}" r="${rMax}" fill="none" stroke="#D6CFEA" stroke-width="1.5"/>`;
+  const safe = `<circle cx="${cx}" cy="${cy}" r="${rSafe}" fill="#E6F6ED"/>
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="Manrope,sans-serif" font-size="11" font-weight="700" fill="#155F3E">SAFE</text>
+    <text x="${cx}" y="${cy+9}" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#155F3E" font-weight="600">operating space</text>`;
+  document.getElementById('wedge-stage').innerHTML = `<svg class="wedge-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${rings}${wedges}${baseRings}${safe}${labels}</svg>`;
+  document.getElementById('ws-safe').textContent = safeC;
+  document.getElementById('ws-risk').textContent = riskC;
+  document.getElementById('ws-high').textContent = highC;
+}
+
+/* ========== COL-3 INFO PANEL (PER STEP) ========== */
+function topAffectedBoundary() {
+  const scores = (() => {
+    const u = userBoundaryContribution(annualImpact());
+    const o = {};
+    BOUNDARIES.forEach(b => o[b.key] = Math.min(120, BASELINE[b.key] + (u[b.key] || 0)));
+    return o;
+  })();
+  const related = CATEGORY_BOUNDARIES[state.category] || ['climate'];
+  return related.map(k => ({ k, s: scores[k] })).sort((a,b) => b.s - a.s)[0].k;
+}
+function scoreLabelEffect(score, key) {
+  const e = EFFECTS[key];
+  if (score < 50) return e.ok;
+  if (score < 75) return e.strain;
+  return e.push;
+}
+function renderInfoPanel() {
+  const stack = document.getElementById('info-stack');
+  const topKey = topAffectedBoundary();
+  const sc = SCIENCE[topKey];
+  const ef = EFFECTS[topKey];
+  const user = userBoundaryContribution(annualImpact());
+  const score = Math.round(Math.min(120, BASELINE[topKey] + (user[topKey] || 0)));
+  const userAdd = Math.round(user[topKey] || 0);
+  const info = state.lastSliderId && SLIDER_EFFECTS[state.lastSliderId];
+  const annT = categoryAnnualCo2();
+
+  document.getElementById('info-card-mode').textContent = STEP_META[state.currentStep].infoMode;
+
+  if (state.currentStep === 1) {
+    // SCIENTIFIC
+    stack.innerHTML = `
+      <div class="info-block primary">
+        <div class="info-label">Active boundary</div>
+        <div class="info-title">${sc.name}</div>
+        <div class="info-body">Control variable: <b>${sc.control}</b></div>
+        <div class="info-metric">${score}%<span class="info-metric-unit">transgression</span></div>
+        <div class="info-body">Baseline ${BASELINE[topKey]}% (humanity to date) + ${userAdd}% from your decade.</div>
+      </div>
+      <div class="info-block sci">
+        <div class="info-label">Mechanism</div>
+        <div class="info-body">${sc.detail}</div>
+        <div class="citation">Stockholm Resilience Centre · Richardson et al. 2023, Science Advances.</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Annual category flux</div>
+        <div class="info-body"><b>${annT.toFixed(2)} t CO₂e / yr</b> from your <i>${state.category}</i> sliders. Across a decade: <b>${(annT * state.horizon).toFixed(2)} t</b>.</div>
+      </div>`;
+  } else if (state.currentStep === 2) {
+    // HYBRID
+    stack.innerHTML = `
+      <div class="info-block primary">
+        <div class="info-label">Because you…</div>
+        <div class="info-title">${info ? info.label : CATEGORY_LABEL[state.category]}</div>
+        <div class="info-body">${info ? info.up : 'Pick a slider — the science and the plain explanation appear together.'}</div>
+      </div>
+      <div class="info-block sci">
+        <div class="info-label">Scientific reading</div>
+        <div class="info-title">${sc.name}</div>
+        <div class="info-body">${sc.detail}</div>
+        <div class="info-chips">
+          <span class="info-chip ${score >= 75 ? 'bad' : score >= 50 ? 'warn' : ''}">${score}% transgression</span>
+          <span class="info-chip">+${userAdd}% from you</span>
+          <span class="info-chip">${annT.toFixed(2)} t CO₂e/yr</span>
+        </div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Status zone</div>
+        <div class="info-body">${score < 50 ? 'Within the safe operating space.' : score < 75 ? 'In the increasing-risk zone.' : 'Boundary transgressed.'}</div>
+      </div>`;
+  } else if (state.currentStep === 3) {
+    // EVERYDAY
+    const flights = (annT * 1000) / 370;
+    const everydayTangible = flights >= 1
+      ? `Like <b>${flights < 1.5 ? '1 short flight' : Math.round(flights) + ' short flights'}</b> worth of pollution per year.`
+      : `A light footprint from this part of your life.`;
+    stack.innerHTML = `
+      <div class="info-block everyday">
+        <div class="info-label">Because of how you live…</div>
+        <div class="everyday-quote">${info ? info.up : CATEGORY_LABEL[state.category] + ' shape Earth in small ways every day.'}</div>
+      </div>
+      <div class="info-block primary">
+        <div class="info-icon-big">${ef.icon}</div>
+        <div class="info-title">${ef.title}</div>
+        <div class="info-body">${scoreLabelEffect(score, topKey)}</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">In everyday terms</div>
+        <div class="info-body">${everydayTangible}</div>
+      </div>`;
+  } else if (state.currentStep === 4) {
+    // NARRATIVE — first-person, planet/boundary speaks
+    const narr = NARRATIVE[topKey];
+    stack.innerHTML = `
+      <div class="info-block everyday" style="border-left: 4px solid var(--c-stuff);">
+        <div class="info-label" style="color: var(--c-stuff);">${narr.speaker} speaks</div>
+        <div class="everyday-quote" style="font-style: italic; font-size: 16px; line-height: 1.5;">${narr.body}</div>
+      </div>
+      <div class="info-block primary">
+        <div class="info-icon-big">${ef.icon}</div>
+        <div class="info-title">${ef.title}</div>
+        <div class="info-body">${scoreLabelEffect(score, topKey)}</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Because you…</div>
+        <div class="info-body">${info ? info.label + ' — ' + info.up : CATEGORY_LABEL[state.category] + ' shape Earth daily.'}</div>
+      </div>`;
+  } else {
+    // POETIC — compressed, image-led, metaphor, rhythm
+    const po = POETIC[topKey];
+    const linesHtml = po.lines.map(l => `<div style="font-family: Manrope, sans-serif; font-size: 18px; font-weight: 500; color: var(--ink); line-height: 1.6; letter-spacing: -0.2px;">${l}</div>`).join('');
+    stack.innerHTML = `
+      <div class="info-block" style="background: linear-gradient(135deg, #F8F6FD, #FEEBF1); padding: 22px 24px; border-radius: var(--r-md);">
+        <div class="info-label" style="color: var(--purple); margin-bottom: 14px;">${ef.title}</div>
+        ${linesHtml}
+      </div>
+      <div class="info-block">
+        <div class="info-label">Felt</div>
+        <div class="info-body" style="font-style: italic;">${scoreLabelEffect(score, topKey)}</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">Because you…</div>
+        <div class="info-body">${info ? info.up : CATEGORY_LABEL[state.category] + ' shape Earth in small ways.'}</div>
+      </div>`;
+  }
+
+  // Annual category summary
+  document.getElementById('cat-annual').textContent = annT.toFixed(2) + ' t/yr';
+}
+
+/* ========== SLIDERS RENDER ========== */
+function renderSliders() {
+  const list = document.getElementById('slider-list');
+  list.innerHTML = '';
+  const sl = SLIDERS.filter(s => s.category === state.category);
+  document.getElementById('sliders-meta').textContent = sl.length + ' dials';
+  sl.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `
+      <div class="slider-info">
+        <div class="slider-label-block">
+          <span class="slider-label">${s.label}</span>
+          <span class="slider-hint">${s.hint}</span>
+        </div>
+        <div class="slider-val" id="v-${s.id}">${s.format(state.values[s.id])}</div>
+      </div>
+      <input type="range" class="slider-input" id="s-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${state.values[s.id]}" />
+    `;
+    list.appendChild(row);
+  });
+  sl.forEach(s => {
+    document.getElementById('s-' + s.id).addEventListener('input', e => {
+      state.values[s.id] = parseFloat(e.target.value);
+      const vEl = document.getElementById('v-' + s.id);
+      vEl.textContent = s.format(state.values[s.id]);
+      vEl.classList.add('bump');
+      setTimeout(() => vEl.classList.remove('bump'), 280);
+      state.lastSliderId = s.id;
+      logEvent('slider_change', { id: s.id, value: state.values[s.id] });
+      recompute();
+    });
+  });
+}
+
+/* ========== RECOMPUTE ========== */
+let _q = false;
+function recompute() {
+  if (_q) return;
+  _q = true;
+  requestAnimationFrame(() => {
+    _q = false;
+    renderWedge();
+    renderInfoPanel();
+  });
+}
+
+/* ========== STEP NAVIGATION ========== */
+function unlockNext() {
+  if (state.currentStep === 1 && state.completed[1]) document.getElementById('step-card-2').classList.remove('locked');
+  if (state.currentStep === 2 && state.completed[2]) document.getElementById('step-card-3').classList.remove('locked');
+  for (let i = 1; i <= 3; i++) {
+    const card = document.getElementById('step-card-' + i);
+    if (state.completed[i]) {
+      card.classList.add('done');
+      document.getElementById('step-status-' + i).innerHTML = '<span class="check">✓</span> Complete';
+    }
+  }
+}
+function startStep(n) {
+  if (n > 1 && !state.completed[n - 1]) return;
+  state.currentStep = n;
+  document.getElementById('banner-tag').textContent = STEP_META[n].tag;
+  document.getElementById('banner-title').textContent = STEP_META[n].title;
+  document.getElementById('banner-desc').textContent = STEP_META[n].desc;
+  document.getElementById('banner-progress').textContent = n + ' of 3';
+  showScreen('screen-simulator');
+  state.lastSliderId = null;
+  state.simulatorStart = Date.now();
+  logEvent('step_start', { step: n });
+  recompute();
+}
+function goSurvey() {
+  // CRITICAL: restore the original survey shell HTML BEFORE trying to reset its inputs.
+  // After a previous step's submit, the shell may have been replaced with the "Continue
+  // to Step 0X" CTA, so the q-* elements won't exist until we restore them.
+  ensureSurveyShellOriginal();
+  // Now safe to reset inputs
+  const qv = document.getElementById('q-valence');
+  const qa = document.getElementById('q-arousal');
+  if (qv) qv.value = 5;
+  if (qa) qa.value = 5;
+  const qvv = document.getElementById('q-valence-v');
+  const qav = document.getElementById('q-arousal-v');
+  if (qvv) qvv.textContent = '5';
+  if (qav) qav.textContent = '5';
+  document.querySelectorAll('input[name="q-comp"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="q-intent"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.likert-item').forEach(l => l.classList.remove('checked'));
+  const qr = document.getElementById('q-reflection');
+  if (qr) qr.value = '';
+  const eyebrow = document.getElementById('survey-eyebrow');
+  const title = document.getElementById('survey-title');
+  if (eyebrow) eyebrow.textContent = STEP_META[state.currentStep].tag + ' · Survey';
+  if (title) title.textContent = 'How was the ' + STEP_META[state.currentStep].title.toLowerCase() + '?';
+  // Reset any validation note styling from a previous submit attempt
+  const note = document.getElementById('survey-note');
+  if (note) {
+    note.style.color = '';
+    note.textContent = 'Required: cause-and-effect clarity + intention.';
+  }
+  showScreen('screen-survey');
+  logEvent('survey_open', { step: state.currentStep });
+}
+function submitSurvey() {
+  const val = parseInt(document.getElementById('q-valence').value, 10);
+  const aro = parseInt(document.getElementById('q-arousal').value, 10);
+  const compEl = document.querySelector('input[name="q-comp"]:checked');
+  const intEl = document.querySelector('input[name="q-intent"]:checked');
+  const ref = document.getElementById('q-reflection').value.trim();
+  if (!compEl || !intEl) {
+    const note = document.getElementById('survey-note');
+    note.style.color = 'var(--high)';
+    note.textContent = 'Please answer the clarity and intention questions before submitting.';
+    return;
+  }
+  const survey = {
+    step: state.currentStep,
+    submittedAt: new Date().toISOString(),
+    valence: val,
+    arousal: aro,
+    comprehension: parseInt(compEl.value, 10),
+    behavioralIntention: parseInt(intEl.value, 10),
+    reflection: ref,
+    simulatorDurationMs: state.simulatorStart ? Date.now() - state.simulatorStart : null,
+    lifestyleSnapshot: { ...state.values },
+    horizon: state.horizon
+  };
+  state.surveys[state.currentStep] = survey;
+  state.completed[state.currentStep] = true;
+  logEvent('survey_submit', { step: state.currentStep, survey });
+  unlockNext();
+  if (state.currentStep < 3) {
+    afterSurveyCTA();
+  } else {
+    downloadExcel();
+    showScreen('screen-finish');
+  }
+}
+function afterSurveyCTA() {
+  // Show "Continue to Step X" replacing the survey
+  const shell = document.querySelector('#screen-survey .survey-shell');
+  const nextN = state.currentStep + 1;
+  shell.innerHTML = `
+    <span class="eyebrow" style="background: var(--safe-soft); color: #155F3E;">Step ${state.currentStep} complete · saved</span>
+    <h2 style="margin-top:14px">Nicely done.</h2>
+    <p class="lead">Your responses for Step ${state.currentStep} are saved. Ready to see the same simulator with a new framing in column three?</p>
+    <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 18px;">
+      <button class="cta secondary" onclick="goStart()">← Back to step list</button>
+      <button class="cta" onclick="startStep(${nextN})">Continue to Step 0${nextN} →</button>
+    </div>`;
+}
+function goStart() { showScreen('screen-start'); }
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Rehydrate survey shell if needed
+  if (id === 'screen-survey') ensureSurveyShellOriginal();
+}
+function ensureSurveyShellOriginal() {
+  const shell = document.querySelector('#screen-survey .survey-shell');
+  if (shell.querySelector('#q-valence')) return;
+  shell.innerHTML = ORIGINAL_SURVEY_HTML;
+  // wireSurveyInputs removed for probe
+}
+
+let ORIGINAL_SURVEY_HTML = '';
+function snapshotSurveyHTML() {
+  ORIGINAL_SURVEY_HTML = document.querySelector('#screen-survey .survey-shell').innerHTML;
+}
+
+function wireSurveyInputs() {
+  const v = document.getElementById('q-valence');
+  const a = document.getElementById('q-arousal');
+  v.addEventListener('input', () => document.getElementById('q-valence-v').textContent = v.value);
+  a.addEventListener('input', () => document.getElementById('q-arousal-v').textContent = a.value);
+  document.querySelectorAll('.likert-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const radio = item.querySelector('input');
+      const name = radio.name;
+      document.querySelectorAll('input[name="' + name + '"]').forEach(r => {
+        r.closest('.likert-item').classList.remove('checked');
+      });
+      radio.checked = true;
+      item.classList.add('checked');
+    });
+  });
+  document.getElementById('survey-submit').addEventListener('click', submitSurvey);
+}
+
+/* ========== STUDY LOG ========== */
+function logEvent(type, payload = {}) {
+  state.events.push({ t: Date.now() - state.studyStart, type, step: state.currentStep, ...payload });
+}
+
+/* ========== EXCEL EXPORT ========== */
+function buildExcelWorkbook() {
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Meta
+  const metaRows = [
+    ['Field', 'Value'],
+    ['Participant ID', state.participantId],
+    ['Study version', 'v11'],
+    ['Started at', new Date(state.studyStart).toISOString()],
+    ['Exported at', new Date().toISOString()],
+    ['Total duration (s)', Math.round((Date.now() - state.studyStart) / 1000)],
+    ['Steps completed', [1,2,3].filter(i => state.completed[i]).join(', ')]
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(metaRows), 'Meta');
+
+  // Sheet 2-4: per-step survey
+  [1, 2, 3].forEach(n => {
+    const s = state.surveys[n];
+    const rows = [
+      ['Step', n],
+      ['Framing', STEP_META[n].title],
+      ['Submitted at', s ? s.submittedAt : '—'],
+      ['Valence (1-9)', s ? s.valence : '—'],
+      ['Arousal (1-9)', s ? s.arousal : '—'],
+      ['Comprehension (1-5)', s ? s.comprehension : '—'],
+      ['Behavioral intention (1-5)', s ? s.behavioralIntention : '—'],
+      ['Reflection', s ? s.reflection : '—'],
+      ['Simulator time (ms)', s ? s.simulatorDurationMs : '—'],
+      ['Time horizon (yr)', s ? s.horizon : '—'],
+      [],
+      ['--- Lifestyle snapshot ---']
+    ];
+    if (s) {
+      SLIDERS.forEach(sl => {
+        rows.push([sl.label, s.lifestyleSnapshot[sl.id]]);
+      });
+    }
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Step ' + n);
+  });
+
+  // Sheet 5: Combined comparison
+  const cmp = [['Question', 'Step 1 (Scientific)', 'Step 2 (Hybrid)', 'Step 3 (Everyday)']];
+  const fields = [
+    ['Valence (1-9)', 'valence'],
+    ['Arousal (1-9)', 'arousal'],
+    ['Comprehension (1-5)', 'comprehension'],
+    ['Behavioral intention (1-5)', 'behavioralIntention'],
+    ['Reflection', 'reflection']
+  ];
+  fields.forEach(([label, key]) => {
+    cmp.push([label, state.surveys[1]?.[key] ?? '—', state.surveys[2]?.[key] ?? '—', state.surveys[3]?.[key] ?? '—']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cmp), 'Comparison');
+
+  // Sheet 6: Events log
+  const evRows = [['t_ms', 'step', 'type', 'detail']];
+  state.events.forEach(e => evRows.push([e.t, e.step, e.type, JSON.stringify({ ...e, t: undefined, step: undefined, type: undefined })]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(evRows), 'Events');
+
+  return wb;
+}
+function downloadExcel() {
+  const wb = buildExcelWorkbook();
+  const filename = 'planetary-boundaries-study-' + state.participantId + '-' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  XLSX.writeFile(wb, filename);
+  logEvent('excel_download', { filename });
+}
+function restartStudy() {
+  if (!confirm('Restart the study? This will clear your survey responses.')) return;
+  location.reload();
+}
+
+/* ========== EVENTS WIRING ========== */
+function bindGlobal() {
+  // step-card listeners removed for probe
+  document.querySelectorAll('.cat-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.cat-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      state.category = t.dataset.cat;
+      state.lastSliderId = null;
+      renderSliders();
+      recompute();
+    });
+  });
+  document.querySelectorAll('.wedge-toggle').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.wedge-toggle').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      state.wedgeMode = t.dataset.mode;
+      renderWedge();
+    });
+  });
+  // horizon-pill listeners removed for clean UI
+  // redownload-btn removed for probe
+  // wireSurveyInputs removed for probe
+  // snapshotSurveyHTML removed for probe
+}
+
+/* ========== INIT ========== */
+renderSliders();
+recompute();
+bindGlobal();
+</script>
+<script>
+
+// Auto-fullscreen on first click (browsers require user gesture)
+function tryFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+document.addEventListener("click", function once() {
+  tryFullscreen();
+  document.removeEventListener("click", once);
+}, { once: true });
+
+</script>
+</body>
+</html>
